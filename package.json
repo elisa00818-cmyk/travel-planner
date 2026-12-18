@@ -1,0 +1,8 @@
+{
+  "name": "travel-planner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "여행 동선 도우미 — 네이버 지도 저장 리스트로 날짜별 최적 동선 만들기",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
