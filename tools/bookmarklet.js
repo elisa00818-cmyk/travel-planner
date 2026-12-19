@@ -5,7 +5,8 @@
 //          (예: "10:00에 영업 시작", "22:00에 영업 종료", "21:30에 라스트오더", "12/18 휴무")
 //          — 네이버가 '지금 시각 기준' 상태만 주므로 요일별 전체 영업시간은 아님. 3곳씩 천천히 요청,
 //            실패가 이어지면 영업 정보만 건너뜀
-// 출력: 클립보드에 복사({trip:1, folder, at(조회 시각), bookmarkList}) — 여행 동선 도우미에서 Ctrl+V 하면 들어감
+// 출력: 이 탭을 여행 동선 도우미가 열었으면(‘네이버 지도에서 열기’) 그 탭으로 바로 보냄(postMessage) — 받았다는 답이 오면 끝
+//       답이 없으면 클립보드에 복사({trip:1, folder, at(조회 시각), bookmarkList}) — 여행 동선 도우미에서 Ctrl+V 하면 들어감
 (async () => {
   const m = location.href.match(/[0-9a-f]{32}/);
   if (!m) { alert('네이버 지도에서 공유된 저장 리스트 화면(공유 링크를 연 화면)에서 눌러 주세요.'); return; }
@@ -41,7 +42,22 @@
     await Promise.all([worker(), worker(), worker()]);
   }
   box.remove();
-  const txt = JSON.stringify({ trip: 1, at: Date.now(), folder: { name: f.name, bookmarkCount: f.bookmarkCount }, bookmarkList: out });
+  const txt = JSON.stringify({ trip: 1, at: Date.now(), folder: { name: f.name, bookmarkCount: f.bookmarkCount, shareId: m[0] }, bookmarkList: out });
+  // 여행 동선 도우미 탭으로 바로 보내기: 답('trip:ok')이 1.5초 안에 오면 복사 단계 생략
+  if (window.opener) {
+    const got = await new Promise(res => {
+      const on = e => { if (e.data === 'trip:ok') { removeEventListener('message', on); res(true); } };
+      addEventListener('message', on);
+      try { window.opener.postMessage(txt, '*'); } catch (e) { res(false); }
+      setTimeout(() => { removeEventListener('message', on); res(false); }, 1500);
+    });
+    if (got) {
+      document.body.appendChild(box);
+      say('✓ 「' + f.name + '」 ' + l.length + '곳을 여행 동선 도우미에 넣었어요. 이 탭을 닫고 돌아가세요.');
+      setTimeout(() => { try { window.close(); } catch (e) {} }, 1200);
+      return;
+    }
+  }
   const done = '「' + f.name + '」 ' + l.length + '곳' + (hoursOk ? '(영업 정보 ' + hoursOk + '곳)' : '') + '을 복사했습니다. 여행 동선 도우미로 돌아가 Ctrl+V(맥 ⌘+V)를 누르세요.';
   try { await navigator.clipboard.writeText(txt); alert(done); }
   catch (e) {

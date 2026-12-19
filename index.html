@@ -61,6 +61,12 @@ button.sm{min-height:36px;padding:4px 10px;font-size:14px}
 .plh input[type=checkbox]{width:22px;min-height:22px;flex:none;accent-color:var(--sea)}
 .x{border:0;color:var(--mute);min-width:44px;padding:0;background:none;font-size:20px}
 .res{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.nlist{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}
+.nlist li{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;border-bottom:1px solid var(--line);padding:4px 0}
+.nlist li b{font-weight:500}.nlist li span{color:var(--mute);font-size:13px}
+.nlist li.ok span{color:var(--ok)}.nlist li.bad span{color:var(--coral)}
+.recent{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.recent button{min-height:36px;padding:4px 10px;font-size:14px}
 .res button{width:100%;text-align:left;border-color:var(--line);color:var(--ink)}
 /* 네이버 가져오기 */
 .nv{border:2px solid var(--sea);border-radius:12px;padding:12px;display:grid;gap:10px;background:color-mix(in srgb,var(--sea) 6%,var(--bg))}
@@ -201,6 +207,7 @@ textarea.drop{min-height:64px;text-align:center;background:color-mix(in srgb,var
         <h3>네이버 지도 저장 리스트 가져오기</h3>
         <label for="navLink" class="note" style="color:var(--ink)">① 네이버 지도에서 저장 리스트의 <b>공유 → 링크 복사</b> 후 여기에 붙여 넣으세요</label>
         <div class="linkrow"><input id="navLink" type="text" inputmode="url" autocomplete="off" placeholder="https://naver.me/…"><button class="sm" id="pasteBtn" type="button">📋 붙여넣기</button></div>
+        <div class="recent" id="recent" hidden></div>
         <details class="help"><summary>공유 링크는 어디서 받나요?</summary><ol>
   <li><b>네이버 지도 앱</b>: 아래 <b>저장</b> 탭 → 가져올 리스트 누르기 → 오른쪽 위 <b>공유</b> 아이콘 → <b>링크 복사</b></li>
   <li><b>컴퓨터</b>(map.naver.com): 왼쪽 <b>저장</b> → 리스트 이름 옆 <b>⋯</b> → <b>공유</b> → 링크 복사</li>
@@ -222,7 +229,7 @@ textarea.drop{min-height:64px;text-align:center;background:color-mix(in srgb,var
                 <div class="mb"><span>⭐ 즐겨찾기 줄</span><span class="slot">⬇ 여기에 놓기</span></div>
                 <div class="mc"><span class="arrow">⬆</span></div>
               </div>
-              <a class="bm" id="bm" href="javascript:(async()%3D%3E%7Bconst%20t%3Dlocation.href.match(%2F%5B0-9a-f%5D%7B32%7D%2F)%3Bif(!t)return%20void%20alert(%22%EB%84%A4%EC%9D%B4%EB%B2%84%20%EC%A7%80%EB%8F%84%EC%97%90%EC%84%9C%20%EA%B3%B5%EC%9C%A0%EB%90%9C%20%EC%A0%80%EC%9E%A5%20%EB%A6%AC%EC%8A%A4%ED%8A%B8%20%ED%99%94%EB%A9%B4(%EA%B3%B5%EC%9C%A0%20%EB%A7%81%ED%81%AC%EB%A5%BC%20%EC%97%B0%20%ED%99%94%EB%A9%B4)%EC%97%90%EC%84%9C%20%EB%88%8C%EB%9F%AC%20%EC%A3%BC%EC%84%B8%EC%9A%94.%22)%3Bconst%20e%3Ddocument.createElement(%22div%22)%3Be.style.cssText%3D%22position%3Afixed%3Bleft%3A50%25%3Btop%3A16px%3Btransform%3AtranslateX(-50%25)%3Bz-index%3A2147483647%3Bbackground%3A%23006d77%3Bcolor%3A%23fff%3Bfont%3A600%2015px%20sans-serif%3Bpadding%3A10px%2016px%3Bborder-radius%3A10px%3Bbox-shadow%3A0%204px%2016px%20%230005%22%3Bconst%20a%3Dt%3D%3E%7Be.textContent%3Dt%7D%3Bdocument.body.appendChild(e)%2Ca(%22%EC%97%AC%ED%96%89%EB%8F%84%EC%9A%B0%EB%AF%B8%3A%20%EB%A6%AC%EC%8A%A4%ED%8A%B8%20%EC%9D%BD%EB%8A%94%20%EC%A4%91%E2%80%A6%22)%3Blet%20o%3D%7B%7D%2Cn%3D%5B%5D%3Bfor(let%20a%3D0%3Ba%3C5e3%3Ba%2B%3D500)%7Blet%20r%3Dnull%3Bfor(let%20e%3D0%3Be%3C4%26%26!r%3Be%2B%2B)try%7Bconst%20e%3Dawait%20fetch(%22https%3A%2F%2Fpages.map.naver.com%2Fsave-pages%2Fapi%2Fmaps-bookmark%2Fv3%2Fshares%2F%22%2Bt%5B0%5D%2B%22%2Fbookmarks%3Fstart%3D%22%2Ba%2B%22%26limit%3D500%22)%3Br%3Dawait%20e.json()%7Dcatch(t)%7B%7Dif(!r%7C%7C!r.bookmarkList)return%20e.remove()%2Cvoid%20alert(%22%EB%A6%AC%EC%8A%A4%ED%8A%B8%EB%A5%BC%20%EC%9D%BD%EC%A7%80%20%EB%AA%BB%ED%96%88%EC%8A%B5%EB%8B%88%EB%8B%A4.%20%EB%A6%AC%EC%8A%A4%ED%8A%B8%EA%B0%80%20%EA%B3%B5%EA%B0%9C(%EB%98%90%EB%8A%94%20%EB%A7%81%ED%81%AC%20%EA%B3%B5%EA%B0%9C)%EC%9D%B8%EC%A7%80%20%ED%99%95%EC%9D%B8%ED%95%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94.%22)%3Bif(o%3Dr.folder%7C%7Co%2Cn%3Dn.concat(r.bookmarkList)%2Cr.bookmarkList.length%3C500%7C%7Cn.length%3E%3D(o.bookmarkCount%7C%7C0))break%7Dconst%20r%3Dn.map(t%3D%3E(%7Bname%3At.displayName%7C%7Ct.name%2Cpx%3At.px%2Cpy%3At.py%2CmcidName%3At.mcidName%2Caddress%3At.address%2Cavailable%3At.available%2Csid%3At.sid%7D))%2Cs%3Dr.filter(t%3D%3Et.sid%26%26!1!%3D%3Dt.available)%3Blet%20i%3D0%3Bif(s.length%26%26(s.length%3C%3D150%7C%7Cconfirm(s.length%2B%22%EA%B3%B3%EC%9D%98%20%EC%98%81%EC%97%85%20%EC%A0%95%EB%B3%B4%EB%8F%84%20%EA%B0%80%EC%A0%B8%EC%98%AC%EA%B9%8C%EC%9A%94%3F%20(%EC%95%BD%20%22%2BMath.ceil(s.length%2F6%2F60)%2B%22%EB%B6%84)%5Cn%EC%B7%A8%EC%86%8C%EB%A5%BC%20%EB%88%84%EB%A5%B4%EB%A9%B4%20%EC%9E%A5%EC%86%8C%EB%A7%8C%20%EB%B3%B5%EC%82%AC%ED%95%A9%EB%8B%88%EB%8B%A4.%22)))%7Blet%20t%3D0%2Ce%3D0%3Bconst%20o%3Dasync%20t%3D%3E%7Btry%7Bconst%20a%3Dawait%20fetch(%22%2Fp%2Fapi%2Fplace%2Fsummary%2F%22%2Bt.sid%2C%7Bcredentials%3A%22include%22%7D)%2Co%3D(await%20a.json()).data.placeDetail%3Bo%26%26(o.businessHours%26%26o.businessHours.description%26%26(t.bh%3Do.businessHours.description%2Ci%2B%2B)%2Co.category%26%26o.category.category%26%26(t.cat2%3Do.category.category))%2Ce%3D0%7Dcatch(t)%7Be%2B%2B%7D%7D%2Cn%3Dasync()%3D%3E%7Bfor(%3Bt%3Cs.length%26%26e%3C8%3B)%7Bconst%20e%3Ds%5Bt%2B%2B%5D%3Bawait%20o(e)%2Ca(%22%EC%97%AC%ED%96%89%EB%8F%84%EC%9A%B0%EB%AF%B8%3A%20%EC%98%81%EC%97%85%20%EC%A0%95%EB%B3%B4%20%ED%99%95%EC%9D%B8%20%EC%A4%91%20%22%2BMath.min(t%2Cs.length)%2B%22%20%2F%20%22%2Bs.length)%2Cawait%20new%20Promise(t%3D%3EsetTimeout(t%2C150))%7D%7D%3Bawait%20Promise.all(%5Bn()%2Cn()%2Cn()%5D)%7De.remove()%3Bconst%20c%3DJSON.stringify(%7Btrip%3A1%2Cat%3ADate.now()%2Cfolder%3A%7Bname%3Ao.name%2CbookmarkCount%3Ao.bookmarkCount%7D%2CbookmarkList%3Ar%7D)%2Cl%3D%22%E3%80%8C%22%2Bo.name%2B%22%E3%80%8D%20%22%2Bn.length%2B%22%EA%B3%B3%22%2B(i%3F%22(%EC%98%81%EC%97%85%20%EC%A0%95%EB%B3%B4%20%22%2Bi%2B%22%EA%B3%B3)%22%3A%22%22)%2B%22%EC%9D%84%20%EB%B3%B5%EC%82%AC%ED%96%88%EC%8A%B5%EB%8B%88%EB%8B%A4.%20%EC%97%AC%ED%96%89%20%EB%8F%99%EC%84%A0%20%EB%8F%84%EC%9A%B0%EB%AF%B8%EB%A1%9C%20%EB%8F%8C%EC%95%84%EA%B0%80%20Ctrl%2BV(%EB%A7%A5%20%E2%8C%98%2BV)%EB%A5%BC%20%EB%88%84%EB%A5%B4%EC%84%B8%EC%9A%94.%22%3Btry%7Bawait%20navigator.clipboard.writeText(c)%2Calert(l)%7Dcatch(t)%7Bconst%20a%3Ddocument.createElement(%22button%22)%3Ba.textContent%3D%22%E3%80%8C%22%2Bo.name%2B%22%E3%80%8D%20%22%2Bn.length%2B%22%EA%B3%B3%20%EB%B3%B5%EC%82%AC%ED%95%98%EA%B8%B0%20(%EB%88%8C%EB%9F%AC%20%EC%A3%BC%EC%84%B8%EC%9A%94)%22%2Ca.style.cssText%3De.style.cssText%2B%22%3Bborder%3A0%3Bcursor%3Apointer%3Bfont-size%3A17px%3Bpadding%3A14px%2022px%22%2Cdocument.body.appendChild(a)%2Ca.onclick%3Dasync()%3D%3E%7Blet%20t%3D!1%3Btry%7Bawait%20navigator.clipboard.writeText(c)%2Ct%3D!0%7Dcatch(e)%7Bconst%20a%3Ddocument.createElement(%22textarea%22)%3Ba.value%3Dc%2Cdocument.body.appendChild(a)%2Ca.select()%3Btry%7Bt%3Ddocument.execCommand(%22copy%22)%7Dcatch(t)%7B%7Da.remove()%7Da.remove()%2Calert(t%3Fl%3A%22%EB%B3%B5%EC%82%AC%EA%B0%80%20%EB%A7%89%ED%98%80%20%EC%9E%88%EC%8A%B5%EB%8B%88%EB%8B%A4.%20%EB%B8%8C%EB%9D%BC%EC%9A%B0%EC%A0%80%20%EC%84%A4%EC%A0%95%EC%97%90%EC%84%9C%20%ED%81%B4%EB%A6%BD%EB%B3%B4%EB%93%9C%20%EA%B6%8C%ED%95%9C%EC%9D%84%20%ED%97%88%EC%9A%A9%ED%95%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94.%22)%7D%7D%7D)()%3B" draggable="true">📌 여행도우미로 담기</a>
+              <a class="bm" id="bm" href="javascript:(async()%3D%3E%7Bconst%20e%3Dlocation.href.match(%2F%5B0-9a-f%5D%7B32%7D%2F)%3Bif(!e)return%20void%20alert(%22%EB%84%A4%EC%9D%B4%EB%B2%84%20%EC%A7%80%EB%8F%84%EC%97%90%EC%84%9C%20%EA%B3%B5%EC%9C%A0%EB%90%9C%20%EC%A0%80%EC%9E%A5%20%EB%A6%AC%EC%8A%A4%ED%8A%B8%20%ED%99%94%EB%A9%B4(%EA%B3%B5%EC%9C%A0%20%EB%A7%81%ED%81%AC%EB%A5%BC%20%EC%97%B0%20%ED%99%94%EB%A9%B4)%EC%97%90%EC%84%9C%20%EB%88%8C%EB%9F%AC%20%EC%A3%BC%EC%84%B8%EC%9A%94.%22)%3Bconst%20t%3Ddocument.createElement(%22div%22)%3Bt.style.cssText%3D%22position%3Afixed%3Bleft%3A50%25%3Btop%3A16px%3Btransform%3AtranslateX(-50%25)%3Bz-index%3A2147483647%3Bbackground%3A%23006d77%3Bcolor%3A%23fff%3Bfont%3A600%2015px%20sans-serif%3Bpadding%3A10px%2016px%3Bborder-radius%3A10px%3Bbox-shadow%3A0%204px%2016px%20%230005%22%3Bconst%20a%3De%3D%3E%7Bt.textContent%3De%7D%3Bdocument.body.appendChild(t)%2Ca(%22%EC%97%AC%ED%96%89%EB%8F%84%EC%9A%B0%EB%AF%B8%3A%20%EB%A6%AC%EC%8A%A4%ED%8A%B8%20%EC%9D%BD%EB%8A%94%20%EC%A4%91%E2%80%A6%22)%3Blet%20o%3D%7B%7D%2Cn%3D%5B%5D%3Bfor(let%20a%3D0%3Ba%3C5e3%3Ba%2B%3D500)%7Blet%20s%3Dnull%3Bfor(let%20t%3D0%3Bt%3C4%26%26!s%3Bt%2B%2B)try%7Bconst%20t%3Dawait%20fetch(%22https%3A%2F%2Fpages.map.naver.com%2Fsave-pages%2Fapi%2Fmaps-bookmark%2Fv3%2Fshares%2F%22%2Be%5B0%5D%2B%22%2Fbookmarks%3Fstart%3D%22%2Ba%2B%22%26limit%3D500%22)%3Bs%3Dawait%20t.json()%7Dcatch(e)%7B%7Dif(!s%7C%7C!s.bookmarkList)return%20t.remove()%2Cvoid%20alert(%22%EB%A6%AC%EC%8A%A4%ED%8A%B8%EB%A5%BC%20%EC%9D%BD%EC%A7%80%20%EB%AA%BB%ED%96%88%EC%8A%B5%EB%8B%88%EB%8B%A4.%20%EB%A6%AC%EC%8A%A4%ED%8A%B8%EA%B0%80%20%EA%B3%B5%EA%B0%9C(%EB%98%90%EB%8A%94%20%EB%A7%81%ED%81%AC%20%EA%B3%B5%EA%B0%9C)%EC%9D%B8%EC%A7%80%20%ED%99%95%EC%9D%B8%ED%95%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94.%22)%3Bif(o%3Ds.folder%7C%7Co%2Cn%3Dn.concat(s.bookmarkList)%2Cs.bookmarkList.length%3C500%7C%7Cn.length%3E%3D(o.bookmarkCount%7C%7C0))break%7Dconst%20s%3Dn.map(e%3D%3E(%7Bname%3Ae.displayName%7C%7Ce.name%2Cpx%3Ae.px%2Cpy%3Ae.py%2CmcidName%3Ae.mcidName%2Caddress%3Ae.address%2Cavailable%3Ae.available%2Csid%3Ae.sid%7D))%2Cr%3Ds.filter(e%3D%3Ee.sid%26%26!1!%3D%3De.available)%3Blet%20i%3D0%3Bif(r.length%26%26(r.length%3C%3D150%7C%7Cconfirm(r.length%2B%22%EA%B3%B3%EC%9D%98%20%EC%98%81%EC%97%85%20%EC%A0%95%EB%B3%B4%EB%8F%84%20%EA%B0%80%EC%A0%B8%EC%98%AC%EA%B9%8C%EC%9A%94%3F%20(%EC%95%BD%20%22%2BMath.ceil(r.length%2F6%2F60)%2B%22%EB%B6%84)%5Cn%EC%B7%A8%EC%86%8C%EB%A5%BC%20%EB%88%84%EB%A5%B4%EB%A9%B4%20%EC%9E%A5%EC%86%8C%EB%A7%8C%20%EB%B3%B5%EC%82%AC%ED%95%A9%EB%8B%88%EB%8B%A4.%22)))%7Blet%20e%3D0%2Ct%3D0%3Bconst%20o%3Dasync%20e%3D%3E%7Btry%7Bconst%20a%3Dawait%20fetch(%22%2Fp%2Fapi%2Fplace%2Fsummary%2F%22%2Be.sid%2C%7Bcredentials%3A%22include%22%7D)%2Co%3D(await%20a.json()).data.placeDetail%3Bo%26%26(o.businessHours%26%26o.businessHours.description%26%26(e.bh%3Do.businessHours.description%2Ci%2B%2B)%2Co.category%26%26o.category.category%26%26(e.cat2%3Do.category.category))%2Ct%3D0%7Dcatch(e)%7Bt%2B%2B%7D%7D%2Cn%3Dasync()%3D%3E%7Bfor(%3Be%3Cr.length%26%26t%3C8%3B)%7Bconst%20t%3Dr%5Be%2B%2B%5D%3Bawait%20o(t)%2Ca(%22%EC%97%AC%ED%96%89%EB%8F%84%EC%9A%B0%EB%AF%B8%3A%20%EC%98%81%EC%97%85%20%EC%A0%95%EB%B3%B4%20%ED%99%95%EC%9D%B8%20%EC%A4%91%20%22%2BMath.min(e%2Cr.length)%2B%22%20%2F%20%22%2Br.length)%2Cawait%20new%20Promise(e%3D%3EsetTimeout(e%2C150))%7D%7D%3Bawait%20Promise.all(%5Bn()%2Cn()%2Cn()%5D)%7Dt.remove()%3Bconst%20c%3DJSON.stringify(%7Btrip%3A1%2Cat%3ADate.now()%2Cfolder%3A%7Bname%3Ao.name%2CbookmarkCount%3Ao.bookmarkCount%2CshareId%3Ae%5B0%5D%7D%2CbookmarkList%3As%7D)%3Bif(window.opener)%7Bif(await%20new%20Promise(e%3D%3E%7Bconst%20t%3Da%3D%3E%7B%22trip%3Aok%22%3D%3D%3Da.data%26%26(removeEventListener(%22message%22%2Ct)%2Ce(!0))%7D%3BaddEventListener(%22message%22%2Ct)%3Btry%7Bwindow.opener.postMessage(c%2C%22*%22)%7Dcatch(t)%7Be(!1)%7DsetTimeout(()%3D%3E%7BremoveEventListener(%22message%22%2Ct)%2Ce(!1)%7D%2C1500)%7D))return%20document.body.appendChild(t)%2Ca(%22%E2%9C%93%20%E3%80%8C%22%2Bo.name%2B%22%E3%80%8D%20%22%2Bn.length%2B%22%EA%B3%B3%EC%9D%84%20%EC%97%AC%ED%96%89%20%EB%8F%99%EC%84%A0%20%EB%8F%84%EC%9A%B0%EB%AF%B8%EC%97%90%20%EB%84%A3%EC%97%88%EC%96%B4%EC%9A%94.%20%EC%9D%B4%20%ED%83%AD%EC%9D%84%20%EB%8B%AB%EA%B3%A0%20%EB%8F%8C%EC%95%84%EA%B0%80%EC%84%B8%EC%9A%94.%22)%2Cvoid%20setTimeout(()%3D%3E%7Btry%7Bwindow.close()%7Dcatch(e)%7B%7D%7D%2C1200)%7Dconst%20l%3D%22%E3%80%8C%22%2Bo.name%2B%22%E3%80%8D%20%22%2Bn.length%2B%22%EA%B3%B3%22%2B(i%3F%22(%EC%98%81%EC%97%85%20%EC%A0%95%EB%B3%B4%20%22%2Bi%2B%22%EA%B3%B3)%22%3A%22%22)%2B%22%EC%9D%84%20%EB%B3%B5%EC%82%AC%ED%96%88%EC%8A%B5%EB%8B%88%EB%8B%A4.%20%EC%97%AC%ED%96%89%20%EB%8F%99%EC%84%A0%20%EB%8F%84%EC%9A%B0%EB%AF%B8%EB%A1%9C%20%EB%8F%8C%EC%95%84%EA%B0%80%20Ctrl%2BV(%EB%A7%A5%20%E2%8C%98%2BV)%EB%A5%BC%20%EB%88%84%EB%A5%B4%EC%84%B8%EC%9A%94.%22%3Btry%7Bawait%20navigator.clipboard.writeText(c)%2Calert(l)%7Dcatch(e)%7Bconst%20a%3Ddocument.createElement(%22button%22)%3Ba.textContent%3D%22%E3%80%8C%22%2Bo.name%2B%22%E3%80%8D%20%22%2Bn.length%2B%22%EA%B3%B3%20%EB%B3%B5%EC%82%AC%ED%95%98%EA%B8%B0%20(%EB%88%8C%EB%9F%AC%20%EC%A3%BC%EC%84%B8%EC%9A%94)%22%2Ca.style.cssText%3Dt.style.cssText%2B%22%3Bborder%3A0%3Bcursor%3Apointer%3Bfont-size%3A17px%3Bpadding%3A14px%2022px%22%2Cdocument.body.appendChild(a)%2Ca.onclick%3Dasync()%3D%3E%7Blet%20e%3D!1%3Btry%7Bawait%20navigator.clipboard.writeText(c)%2Ce%3D!0%7Dcatch(t)%7Bconst%20a%3Ddocument.createElement(%22textarea%22)%3Ba.value%3Dc%2Cdocument.body.appendChild(a)%2Ca.select()%3Btry%7Be%3Ddocument.execCommand(%22copy%22)%7Dcatch(e)%7B%7Da.remove()%7Da.remove()%2Calert(e%3Fl%3A%22%EB%B3%B5%EC%82%AC%EA%B0%80%20%EB%A7%89%ED%98%80%20%EC%9E%88%EC%8A%B5%EB%8B%88%EB%8B%A4.%20%EB%B8%8C%EB%9D%BC%EC%9A%B0%EC%A0%80%20%EC%84%A4%EC%A0%95%EC%97%90%EC%84%9C%20%ED%81%B4%EB%A6%BD%EB%B3%B4%EB%93%9C%20%EA%B6%8C%ED%95%9C%EC%9D%84%20%ED%97%88%EC%9A%A9%ED%95%B4%20%EC%A3%BC%EC%84%B8%EC%9A%94.%22)%7D%7D%7D)()%3B" draggable="true">📌 여행도우미로 담기</a>
               <p class="note">즐겨찾기 줄이 안 보이면 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> (맥은 <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>).</p>
               <details class="help"><summary>끌어 놓기가 안 돼요</summary><ol>
                 <li><button class="sm" id="bmCopy" type="button">버튼 코드 복사</button>를 누르세요.</li>
@@ -235,7 +242,8 @@ textarea.drop{min-height:64px;text-align:center;background:color-mix(in srgb,var
               <div id="pcOpen"><p class="note">위 칸에 공유 링크를 붙여 넣으면 여는 버튼이 나타나요.</p></div>
               <ol class="mini">
                 <li>열린 네이버 지도에서 즐겨찾기 줄의 <b>📌 여행도우미로 담기</b>를 누르세요.</li>
-                <li>“○○곳을 복사했습니다” 창에서 <b>확인</b> → 이 탭으로 돌아와 <kbd>Ctrl</kbd>+<kbd>V</kbd> (맥 <kbd>⌘</kbd>+<kbd>V</kbd>). 끝!</li></ol>
+                <li>보통은 장소가 <b>이 탭으로 바로 들어와요</b>. 네이버 탭을 닫고 돌아오세요.</li>
+                <li>“○○곳을 복사했습니다” 창이 뜨면 <b>확인</b> → 이 탭으로 돌아와 <kbd>Ctrl</kbd>+<kbd>V</kbd> (맥 <kbd>⌘</kbd>+<kbd>V</kbd>).</li></ol>
               <textarea id="pcPaste" class="drop" placeholder="돌아와서 여기를 누르고 Ctrl+V" aria-label="담아 온 리스트 붙여넣기"></textarea>
               <details class="help"><summary>잘 안 돼요</summary><ol>
                 <li>“공유된 저장 리스트 화면에서 눌러 주세요”가 뜨면: 위의 <b>네이버 지도에서 열기</b> 버튼으로 연 화면에서 눌러야 해요.</li>
@@ -247,6 +255,7 @@ textarea.drop{min-height:64px;text-align:center;background:color-mix(in srgb,var
           <div class="wiz" id="phWiz" hidden>
             <section class="wz" data-s="1">
               <p class="note">위 칸에 공유 링크를 붙여 넣으면 다음 단계가 나와요. 휴대폰은 두 번 더 복사·붙여넣기가 필요해요.</p>
+              <p class="note">더 간단하게: 리스트 화면의 장소 이름들을 복사해서 아래 <b>장소 이름만 붙여 넣기</b>에 넣어도 돼요(위치는 자동으로 찾아요).</p>
               <p class="warn" id="phMsg"></p>
             </section>
             <section class="wz" data-s="2" hidden>
@@ -270,12 +279,19 @@ textarea.drop{min-height:64px;text-align:center;background:color-mix(in srgb,var
         </div>
         <p class="note" id="importNote" aria-live="polite"></p>
       </div>
+      <div class="nv" id="namesBox">
+        <h3>장소 이름만 붙여 넣기</h3>
+        <label for="names" class="note" style="color:var(--ink)">메모·카카오톡·블로그에서 장소 이름을 복사해 붙여 넣으세요. 한 줄에 하나씩, 또는 쉼표로 나눠도 돼요. 네이버·카카오 지도에서 장소를 공유한 글도 그대로 넣으면 돼요.</label>
+        <textarea id="names" rows="5" placeholder="예:&#10;감천문화마을&#10;1. 해운대 블루라인파크&#10;- 광안리해수욕장, 자갈치시장"></textarea>
+        <p class="note" id="namesPrev" aria-live="polite"></p>
+        <div class="chips"><button class="pri" id="namesGo" type="button" disabled>장소 추가하고 위치 찾기</button><button class="sm" id="namesStop" type="button" hidden>멈추기</button></div>
+        <ul class="nlist" id="namesList" aria-live="polite"></ul>
+        <p class="note" id="namesNote" aria-live="polite"></p>
+      </div>
       <details><summary style="font-weight:500;padding:8px 0">다른 방법으로 장소 추가</summary>
         <div style="display:grid;gap:10px">
           <label>장소 이름으로 찾기<input id="q" type="search" placeholder="예: 감천문화마을"></label>
           <ul class="res" id="results"></ul>
-          <label>직접 추가 — 한 줄에 하나씩 ‘이름, 위도, 경도’ 또는 ‘이름 지도링크’<textarea id="bulk" placeholder="해운대 시장, 35.1626, 129.1617"></textarea></label>
-          <button id="bulkBtn">목록에 추가</button>
           <p class="note">좌표가 없는 장소는 6번 목록에서 ‘지도에서 고르기’로 위치를 정할 수 있어요.</p>
         </div>
       </details>
@@ -879,7 +895,7 @@ function startPick(target){
 function endPick(){pick=null;$('pickbar').hidden=true;document.body.classList.remove('picking')}
 function setPicked(lat,lng){
   const where=whereIs(lat,lng);const t=pick;endPick();
-  if(t.startsWith('place:')){const p=S.places.find(x=>x.id===t.slice(6));if(p){p.lat=lat;p.lng=lng;if(!p.on)p.on=true}renderPlaces();update();toast((p?p.name:'장소')+' 위치를 정했습니다');return}
+  if(t.startsWith('place:')){const p=S.places.find(x=>x.id===t.slice(6));if(p){p.lat=lat;p.lng=lng;if(!p.on)p.on=true;delete p.geo;delete p.geoLow}renderPlaces();update();toast((p?p.name:'장소')+' 위치를 정했습니다');return}
   const o=S[t];o.lat=lat;o.lng=lng;o.picked=true;if(!o.name)o.name=where?where+' (지도에서 고름)':'지도에서 고른 위치';
   if(t==='arr'||t==='dep'||t==='hotel')S.sampleLoc=false;
   renderForm();update();toast(PICK_NAME[t]+' 위치를 정했습니다'+(where?' · '+where:''));
@@ -982,11 +998,11 @@ function renderForm(){
 function renderPlaces(){
   $('places').innerHTML=S.places.length?S.places.map(p=>`<div class="pl${p.on?'':' off'}" data-id="${esc(p.id)}">
     <div class="plh"><input type="checkbox" data-f="on" ${p.on?'checked':''} aria-label="일정에 포함"><span aria-hidden="true">${emo(p)}</span><input type="text" data-f="name" value="${esc(p.name)}" aria-label="장소 이름"><button class="x" data-del aria-label="삭제">×</button></div>
-    ${p.addr?`<p class="note">${esc(p.addr)}</p>`:''}${p.nvHours?`<p class="note">🕒 네이버: ${esc(p.nvHours)}</p>`:''}
+    ${p.addr?`<p class="note">${esc(p.addr)}</p>`:''}${p.nvHours?`<p class="note">🕒 네이버: ${esc(p.nvHours)}</p>`:''}${p.geo==='ai'?`<p class="note">📍 Claude가 찾은 위치${p.geoLow?'(확실하지 않음)':''}예요. <a href="${esc(nvPlace(p))}" target="_blank" rel="noopener">네이버 지도에서 확인 ↗</a> 다르면 ‘지도에서 고르기’로 고쳐 주세요.</p>`:''}
     <div class="row"><label>우선순위<select data-f="w">${[1,2,3,4,5].map(n=>`<option value="${6-n}" ${+p.w===6-n?'selected':''}>${n}${n===1?' (꼭 가기)':n===5?' (시간 나면)':''}</option>`).join('')}</select></label><label>머무를 시간(분)<input type="number" min="0" step="10" data-f="stay" value="${esc(p.stay)}"></label><label>웨이팅(분)<input type="number" min="0" step="5" data-f="wait" value="${esc(p.wait)}"></label></div>
     <div class="row"><label>영업 시작<input type="time" data-f="open" value="${esc(p.open)}"></label><label>영업 끝<input type="time" data-f="close" value="${esc(p.close)}"></label><label>휴무 요일<select data-f="closed"><option value="">없음</option>${[...WD].map((w,i)=>`<option value="${i}" ${p.closed.includes(i)?'selected':''}>${w}요일</option>`).join('')}</select></label></div>
     <div class="row"><label>정해진 날짜<input type="date" data-f="fDate" value="${esc(p.fDate)}"></label><label>정해진 시각<input type="time" data-f="fTime" value="${esc(p.fTime)}"></label></div>
-    <div class="chips">${p.lat==null?'<span class="warn" style="align-self:center">위치를 몰라요</span>':''}<button class="sm" data-pickp>지도에서 고르기</button><button class="sm" data-hotel>숙소로 지정</button></div>
+    <div class="chips">${p.lat==null?`<span class="warn" style="align-self:center">위치를 몰라요</span><a class="sm" style="align-self:center;font-size:14px" href="${esc(nvPlace(p))}" target="_blank" rel="noopener">네이버 지도에서 찾기 ↗</a>`:''}<button class="sm" data-pickp>지도에서 고르기</button><button class="sm" data-hotel>숙소로 지정</button></div>
   </div>`).join(''):'<p class="note">아직 장소가 없습니다. 2번에서 네이버 지도 저장 리스트를 가져오세요.</p>';
 }
 /**
@@ -1132,12 +1148,159 @@ async function search(){
     const o={name:r.name,lat:r.lat,lng:r.lng,cat:r.cat||''};['open','close','stay','wait'].forEach(k=>{if(r[k]!=null&&r[k]!=='')o[k]=r[k]});
     toast(addPlace(o)?r.name+' 추가':'이미 있는 장소');renderPlaces();update()};
 }
-$('bulkBtn').addEventListener('click',()=>{
-  if($('bulk').value.includes('bookmarkList')){readListJson($('bulk').value);$('bulk').value='';return}
-  let n=0,bad=0;$('bulk').value.split('\n').map(s=>s.trim()).filter(Boolean).forEach(line=>{
-    const loc=parseLoc(line);const name=line.split(/,|\s+https?:/)[0].trim()||'이름 없는 장소';const r=loc||resolveLoc(name);
-    if(addPlace({name,lat:r?.lat??null,lng:r?.lng??null}))n++;if(!r)bad++});
-  $('bulk').value='';renderPlaces();update();toast(n+'곳 추가'+(bad?' · 위치 모르는 곳 '+bad+'곳은 6번에서 지도로 정해 주세요':''));
+/* ---------- 장소 이름만 붙여 넣기 ---------- */
+/**
+ * 붙여 넣은 글에서 장소 이름 뽑기
+ * 입력: text — 메모·카카오톡 대화·블로그 글·네이버/카카오 지도 장소 공유 글 등 아무 글
+ *       (한 줄에 하나, 쉼표로 나눈 목록, ‘이름, 위도, 경도’, ‘이름 지도링크’도 됨)
+ * 처리: 줄마다 — 대화 머리말([이름] [오후 3:12])·[네이버 지도] 같은 꼬리표·주소 링크를 지움 →
+ *       날짜·전화번호·영업시간 줄, 문장(…요/…다로 끝남, 물음표·느낌표)은 건너뜀 →
+ *       주소처럼 생긴 줄(시·도 이름 + 시/군/구 + 숫자)은 바로 위 장소의 주소로 붙임 →
+ *       번호(1. 2))·글머리 기호·이모지와 ‘ - 메모’ 꼬리를 지움 → 쉼표로 여러 개면 나눔 → 같은 이름은 한 번만
+ * 출력: [{name, addr, lat, lng}] (좌표가 글에 있으면 lat·lng 채움)
+ */
+const ADDR_RE=/^(?:주소\s*[:：]?\s*)?(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충청|충북|충남|전라|전북|전남|경상|경북|경남|제주)\S*\s+\S+(시|군|구|읍|면)(\s|$)/;
+function parseNames(text){
+  const out=[];const seen=new Set();
+  const clean=t=>t.replace(/^\s*\(?\d{1,3}[.)]\s+/,'').replace(/^[^\p{L}\p{N}(]+/u,'').replace(/\s+[-–—:]\s+.*$/,'').replace(/[^\p{L}\p{N})]+$/u,'').replace(/\s+/g,' ').trim();
+  const push=(name,loc)=>{const k=name.replace(/\s/g,'');if(name.length<2||name.length>40||seen.has(k))return;seen.add(k);out.push({name,addr:'',lat:loc?loc.lat:null,lng:loc?loc.lng:null})};
+  for(let line of String(text||'').split(/\r?\n/)){
+    line=line.replace(/^(\s*\[[^\]]{0,30}\])+\s*/,'').trim();          // [네이버 지도] / [이름] [오후 3:12]
+    if(!line)continue;
+    const loc=parseLoc(line);
+    const noUrl=line.replace(/https?:\/\/\S+/g,'').trim();
+    if(!noUrl)continue;
+    if(/^\d{4}[.년\s-]+\d{1,2}[.월\s-]+\d{1,2}/.test(noUrl)||/^-{3,}/.test(noUrl))continue;              // 날짜 줄
+    if(/^(tel|전화|☎)|^0\d{1,2}[-\s]?\d{3,4}[-\s]?\d{4}$/i.test(noUrl))continue;                     // 전화번호
+    if(/^(영업|운영|휴무|매일|평일|주말|라스트|브레이크)|^\d{1,2}:\d{2}\s*[-~]/.test(noUrl))continue;   // 영업시간
+    if(ADDR_RE.test(noUrl)&&/\d/.test(noUrl)){if(out.length&&!out[out.length-1].addr)out[out.length-1].addr=noUrl.replace(/^주소\s*[:：]?\s*/,'');continue}
+    if(/[?？!！]$/.test(noUrl)||/(어요|아요|에요|예요|해요|네요|세요|군요|습니다|ㅋ+|ㅎ+)[.~]*$/.test(noUrl)||(/\s/.test(noUrl)&&/(요|다|죠|까|네|자)[.~]*$/.test(noUrl)))continue;  // 대화 문장
+    if(loc){push(clean(noUrl.split(/[,\s]+-?\d{2,3}\.\d+/)[0])||'이름 없는 장소',loc);continue}
+    const parts=/[,，、]|\s\/\s/.test(noUrl)?noUrl.split(/[,，、]|\s\/\s/):[noUrl];
+    for(const part of parts){const n=clean(part);if(n&&!(/\s/.test(n)&&n.split(' ').length>6))push(n,null)}
+  }
+  return out;
+}
+/**
+ * 이미 아는 장소에서 같은 이름 찾기(띄어쓰기 무시, 정확히 같은 이름만)
+ * 입력: 장소 이름 / 처리: 역·공항 목록 → 내장 관광지 목록 / 출력: {lat,lng,cat} 또는 null
+ */
+function knownExact(name){
+  const k=name.replace(/\s/g,'');
+  const h=HUBS.find(x=>x[0].replace(/\s/g,'')===k);if(h)return{lat:h[1],lng:h[2],cat:'교통'};
+  const c=CATALOG.find(x=>x[1].replace(/\s/g,'')===k);if(c)return{lat:c[2],lng:c[3],cat:c[4],open:c[5],close:c[6],stay:c[7],wait:c[8]};
+  return null;
+}
+/* Claude(웹 검색)에게 위치 묻기 — 이 페이지가 Claude 화면에서 열렸을 때만 됨 */
+let sampleP=null;
+const getSample=()=>sampleP||(sampleP=(window.claude&&typeof window.claude.use==='function')?Promise.resolve(window.claude.use('sample')).catch(()=>null):Promise.resolve(null));
+const AI_CATS='음식점, 카페, 술집, 관광명소, 자연, 공원, 해변, 쇼핑, 시장, 박물관, 미술관, 체험, 숙박, 교통, 기타';
+/**
+ * 장소 이름 묶음의 위치를 Claude에게 묻기
+ * 입력: items — [{name, addr}] (10곳 이하), area — 여행 지역 힌트, web — 웹 검색 사용 여부, signal
+ * 처리: 이름·주소 힌트·여행 지역을 넣은 질문을 보내 JSON 배열로 받음 →
+ *       대한민국 범위 밖 좌표, 시각 형식이 틀린 영업시간은 버림
+ * 출력: items와 같은 순서의 [{found, name, lat, lng, address, cat, open, close, closed[], low}]
+ */
+async function aiLocate(sample,items,area,web,signal){
+  const prompt=`You find real places in South Korea for a trip planner.${area?` The trip is in or near: ${area}.`:''}
+${web?'Search the web (Naver Map, Kakao Map, official sites, Korean blogs) to identify each place and its exact location.':'Use what you know; if you are not sure where a place is, mark it not found.'}
+Places (one per line; text after "|" is an address hint):
+${items.map((it,i)=>`${i+1}. ${it.name}${it.addr?' | '+it.addr:''}`).join('\n')}
+
+Reply with only a JSON array with one object per place, in the same order:
+[{"i":1,"found":true,"name":"official Korean place name","lat":35.0975,"lng":129.0106,"address":"Korean road address","category":"one of: ${AI_CATS}","open":"HH:MM or \\"\\"","close":"HH:MM or \\"\\"","closedDays":"weekday letters like \\"월\\" or \\"\\"","confidence":"high|medium|low"}]
+Rules: WGS84 coordinates with at least 4 decimals. For a chain or franchise, pick the branch nearest the trip area. If you cannot identify a place, use {"i":n,"found":false}. Give opening hours only when a source states them; otherwise leave them "".`;
+  const r=await sample.json(prompt,{signal,...(web?{webSearch:true}:{})});
+  const arr=Array.isArray(r)?r:[];
+  const hm=t=>/^\d{1,2}:\d{2}$/.test(String(t||''))?String(t).padStart(5,'0'):'';
+  return items.map((it,i)=>{const a=arr.find(x=>+x.i===i+1)||arr[i]||{};
+    const lat=+a.lat,lng=+a.lng;const ok=a.found!==false&&lat>32&&lat<39.5&&lng>124&&lng<132.5;
+    if(!ok)return{found:false};
+    return{found:true,name:String(a.name||'').slice(0,60),lat,lng,address:String(a.address||'').slice(0,120),cat:String(a.category||'').slice(0,20),
+      open:hm(a.open),close:hm(a.close),closed:[...String(a.closedDays||'')].map(c=>WD.indexOf(c)).filter(x=>x>=0),low:a.confidence==='low'}});
+}
+/* 미리보기: 붙여 넣는 동안 인식한 이름을 보여 줌 */
+let namesCtl=null;
+function namesPreview(){
+  const list=parseNames($('names').value);
+  $('namesGo').disabled=!list.length||!!namesCtl;
+  $('namesGo').textContent=list.length?`${list.length}곳 추가하고 위치 찾기`:'장소 추가하고 위치 찾기';
+  $('namesPrev').textContent=list.length?'알아들은 장소: '+list.slice(0,12).map(x=>x.name).join(' · ')+(list.length>12?` 외 ${list.length-12}곳`:''):($('names').value.trim()?'장소 이름을 찾지 못했어요. 한 줄에 하나씩 써 주세요.':'');
+}
+$('names').addEventListener('input',namesPreview);
+$('names').addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData)?.getData('text')||'';if(t.includes('bookmarkList')){e.preventDefault();e.stopPropagation();readListJson(t)}});
+$('namesStop').addEventListener('click',()=>namesCtl&&namesCtl.abort());
+/**
+ * 이름 목록을 장소로 추가
+ * 입력: 이름 칸의 글(버튼 클릭)
+ * 처리: 이름 뽑기 → 이미 있는 이름은 건너뜀 → 위치 찾기 순서:
+ *       ① 글에 있던 좌표 ② 역·공항·내장 관광지와 같은 이름 ③ 서버 모드면 네이버 지역 검색
+ *       ④ Claude 화면이면 Claude(웹 검색)에게 10곳씩 물음(동시에 2묶음)
+ *       → 찾은 곳은 네이버 리스트와 같은 방식(importBookmarks)으로 넣어 여행지·도착지·숙소 추정까지 함
+ *       → 못 찾은 곳은 위치 없이 넣고 6번에서 지도로 고르게 안내
+ * 출력: 줄마다 결과(✓ 지역 / ⚠ 못 찾음), 요약 안내
+ */
+$('namesGo').addEventListener('click',async()=>{
+  const all=parseNames($('names').value);if(!all.length)return;
+  const have=new Set(S.places.filter(p=>!p.ex).map(p=>p.name.replace(/\s/g,'')));
+  const items=all.filter(x=>!have.has(x.name.replace(/\s/g,'')));const dup=all.length-items.length;
+  const ul=$('namesList'),note=$('namesNote');
+  const row=(it,cls,msg)=>{it.cls=cls;it.msg=msg;ul.innerHTML=items.map(x=>`<li class="${x.cls||''}"><b>${esc(x.name)}</b><span>${esc(x.msg||'')}</span></li>`).join('')};
+  items.forEach(it=>{it.msg='⏳ 기다리는 중'});row(items[0]||{},'','⏳ 기다리는 중');
+  if(!items.length){note.textContent='모두 이미 목록에 있는 장소예요.';return}
+  namesCtl=new AbortController();const sig=namesCtl.signal;$('namesGo').disabled=true;$('namesStop').hidden=false;
+  // ①② 바로 아는 곳
+  for(const it of items){
+    if(it.lat!=null){it.src='좌표';row(it,'ok','✓ 좌표 사용');continue}
+    const k=knownExact(it.name);if(k){Object.assign(it,k);it.src='내장';row(it,'ok','✓ '+(whereIs(k.lat,k.lng)||'위치 확인'))}
+  }
+  let rest=items.filter(it=>it.lat==null);
+  // ③ 서버 모드: 네이버 지역 검색
+  if(online&&rest.length){
+    for(const it of rest){if(sig.aborted)break;row(it,'','🔎 네이버 검색 중');
+      try{const r=await fetch('api/search?q='+encodeURIComponent((S.region&&!S.sampleLoc&&!it.name.includes(S.region)?S.region+' ':'')+it.name),{signal:sig});const x=((await r.json()).items||[])[0];
+        if(x&&x.lat!=null){Object.assign(it,{lat:x.lat,lng:x.lng,cat:x.cat||'',addr:it.addr||x.addr||'',src:'네이버'});row(it,'ok','✓ '+(x.addr||whereIs(x.lat,x.lng)))}else row(it,'','… 네이버 검색에 없음')}catch(e){row(it,'','… 검색 실패')}}
+    rest=items.filter(it=>it.lat==null);
+  }
+  // ④ Claude(웹 검색)
+  let aiNote='';
+  if(rest.length&&!sig.aborted){
+    const sample=await getSample();
+    if(!sample)aiNote=online?'':' 이 화면에서는 자동 위치 찾기를 쓸 수 없어요.';
+    else{
+      let web=false;try{web=!!(await sample.limits()).webSearch}catch(e){}
+      const known=items.filter(it=>it.lat!=null);
+      const area=!S.sampleLoc&&S.region?S.region:(!S.sampleLoc&&S.hotel.lat!=null?whereIs(S.hotel.lat,S.hotel.lng):(known[0]?whereIs(known[0].lat,known[0].lng):''));
+      const groups=[];for(let i=0;i<rest.length;i+=10)groups.push(rest.slice(i,i+10));
+      rest.forEach(it=>row(it,'','⏳ Claude가 '+(web?'웹에서 ':'')+'찾는 중'));
+      note.textContent='처음이면 Claude 사용 허락 창이 떠요. 장소가 많으면 1~2분 걸려요.';
+      let gi=0,stopAll=false;
+      const worker=async()=>{while(gi<groups.length&&!sig.aborted&&!stopAll){const g=groups[gi++];
+        try{const res=await aiLocate(sample,g,area,web,sig);
+          g.forEach((it,j)=>{const a=res[j];if(a.found){Object.assign(it,{lat:a.lat,lng:a.lng,cat:a.cat,addr:it.addr||a.address,src:'ai',low:a.low,
+              open:a.open,close:a.close,closed:a.closed});row(it,'ok','✓ '+(a.address||whereIs(a.lat,a.lng))+(a.low?' (확실하지 않음)':''))}
+            else row(it,'bad','⚠ 못 찾음 — 6번에서 지도로 골라 주세요')})}
+        catch(e){const c=e&&e.code;if(c==='cancelled')return;
+          if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(c)){stopAll=true;aiNote=' Claude 사용이 허락되지 않아 위치를 자동으로 찾지 못했어요.'}
+          else if(c==='rate_limited'){stopAll=true;aiNote=' Claude 사용 한도에 걸렸어요. 잠시 뒤 남은 장소로 다시 해 보세요.'}
+          g.forEach(it=>row(it,'bad','⚠ 찾지 못함'))}}};
+      await Promise.all([worker(),worker()]);
+    }
+  }
+  items.forEach(it=>{if(it.lat==null&&it.cls!=='bad')row(it,'bad',sig.aborted?'⏹ 멈춤 — 위치 없이 넣어요':'⚠ 위치 모름 — 6번에서 지도로 골라 주세요')});
+  // 넣기
+  const found=items.filter(it=>it.lat!=null);const miss=items.filter(it=>it.lat==null);
+  const list=found.map(it=>{const extra={addr:it.addr||''};if(it.src==='ai'){extra.geo='ai';if(it.low)extra.geoLow=true}
+    if(it.stay)extra.stay=it.stay;if(it.wait!=null&&it.src==='내장')extra.wait=it.wait;
+    return{name:it.name,py:it.lat,px:it.lng,mcidName:it.cat||'',address:it.addr||'',open:it.open||'',close:it.close||'',closed:it.closed&&it.closed.length?it.closed:null,extra}});
+  const r=list.length?importBookmarks(list,null):{added:0,off:0,note:''};
+  let addedMiss=0;miss.forEach(it=>{if(addPlace({name:it.name,addr:it.addr||'',cat:''}))addedMiss++});
+  if(addedMiss){renderPlaces();update()}
+  const nAi=found.filter(it=>it.src==='ai').length;
+  note.innerHTML=`<span class="done">✓</span> `+esc(`${r.added+addedMiss}곳을 추가했어요.`+(nAi?` Claude가 찾은 ${nAi}곳은 6번 목록에서 위치를 한 번 확인해 주세요.`:'')+(miss.length?` 위치를 모르는 ${miss.length}곳은 6번에서 ‘지도에서 고르기’로 정해 주세요.`:'')+(r.off?` 여행 지역에서 먼 ${r.off}곳은 꺼 두었어요.`:'')+(dup?` ${dup}곳은 이미 있어서 건너뛰었어요.`:'')+aiNote+(r.note||'')+' 「일정에 적용」을 누르면 일정에 반영돼요.');
+  if(r.added+addedMiss){$('names').value='';toast(r.added+addedMiss+'곳을 추가했어요')}
+  namesCtl=null;$('namesStop').hidden=true;namesPreview();
 });
 
 /* ---------- 네이버 저장 리스트 가져오기 ---------- */
@@ -1157,6 +1320,7 @@ const isLodge=b=>/숙박|호텔|리조트|펜션|게스트하우스|모텔|호�
 /**
  * 가져온 장소를 일정 목록에 넣기
  * 입력: list — 네이버 bookmarkList 배열(name/displayName, px=경도, py=위도, mcidName, address, available)
+ *       (이름 붙여넣기에서 올 때는 open/close/closed(영업 정보)와 extra(장소에 그대로 붙일 값)도 있음)
  * 처리: 예시 장소 지움 → 폐업(available=false)·좌표 없음 제외 → 분류로 기본 체류·웨이팅 추정 →
  *       숙박 분류는 ‘꺼 둔 채’ 넣고, 숙소가 비어 있으면 첫 숙박 장소를 숙소로 지정 →
  *       도착지가 비어 있으면(또는 예시 값이면) 장소가 가장 많이 모인 지역(반경 40km)의 중심에서 가장 가까운 역·공항을 도착·떠나는 곳으로 →
@@ -1220,8 +1384,8 @@ function importBookmarks(list,at){
     const cat=[b.mcidName||b.cat||'',b.cat2&&b.cat2!==b.mcidName?b.cat2:''].filter(Boolean).join(' · ');const d=CAT_DEF.find(r=>r[0].test(cat+' '+name));
     const lodge=isLodge(b);const far=c&&c.lat!=null?hav(c,{lat,lng})>80:false;
     const bh=parseBh(b.bh,at);if(b.bh)hoursN++;
-    const hrs={nvHours:bh.note};if(bh.open)hrs.open=bh.open;if(bh.close)hrs.close=bh.close;if(bh.closed)hrs.closed=bh.closed;
-    if(addPlace({name,lat,lng,cat,stay:d?d[1]:60,wait:d?d[2]:0,on:!far&&!lodge,addr:String(b.address||''),...hrs})){added++;if(far)off++}
+    const hrs=b.bh?{nvHours:bh.note}:{};if(bh.open||b.open)hrs.open=bh.open||b.open;if(bh.close||b.close)hrs.close=bh.close||b.close;if(bh.closed||b.closed)hrs.closed=bh.closed||b.closed;
+    if(addPlace({name,lat,lng,cat,stay:d?d[1]:60,wait:d?d[2]:0,on:!far&&!lodge,addr:String(b.address||''),...hrs,...(b.extra||{})})){added++;if(far)off++}
     else{skipped++;const q=S.places.find(p=>p.name===name);if(q&&b.bh){q.nvHours=bh.note;if(bh.open&&!q.open)q.open=bh.open;if(bh.close&&!q.close)q.close=bh.close;if(bh.closed&&!q.closed.length)q.closed=bh.closed}}
   }
   lastFit='';renderForm();update();return{added,off,skipped,note,hoursN};
@@ -1238,6 +1402,7 @@ function readListJson(text){
   let j;try{j=JSON.parse(t.slice(a,b+1))}catch(e){note.textContent='붙여 넣은 내용을 읽지 못했습니다. 화면 전체를 빠짐없이 복사했는지 확인해 주세요.';return true}
   if(!Array.isArray(j.bookmarkList)){note.textContent=j.displayMessage?'네이버 답변: '+j.displayMessage+' — 리스트가 공개(또는 링크 공개)로 공유되어 있는지 확인해 주세요.':'네이버 저장 리스트 데이터가 아닙니다.';return true}
   const r=importBookmarks(j.bookmarkList,j.at);const f=j.folder||{};
+  if(f.shareId)rememberList(f.shareId,f.name,j.bookmarkList.length);
   let msg=`「${f.name||'저장 리스트'}」에서 ${r.added}곳을 가져왔습니다.`;
   if(r.off)msg+=` 여행 지역에서 먼 ${r.off}곳은 꺼 두었습니다.`;
   msg+=r.hoursN?` 네이버 영업 정보 ${r.hoursN}곳을 반영했습니다(6번 목록에서 확인).`:(j.trip?' (영업 정보 없음 — 담기 버튼을 다시 설치하면 영업 정보도 가져옵니다)':'');
@@ -1289,14 +1454,61 @@ async function onLink(v){
   if(!isNv)return;
   $('phMsg').textContent='';
   const u=shareId?'https://map.naver.com/p/favorite/sharedPlace/folder/'+shareId:url;
-  $('pcOpen').innerHTML=`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">네이버 지도에서 열기 ↗</a>`;
+  // rel="opener": 열린 네이버 탭의 📌 버튼이 이 탭으로 리스트를 바로 보낼 수 있게(받는 쪽은 naver.com에서 온 리스트 데이터만 받음)
+  $('pcOpen').innerHTML=`<a class="btn" href="${esc(u)}" target="_blank" rel="opener">네이버 지도에서 열기 ↗</a>`;
+  if(shareId)rememberList(shareId,'',0,true);
   if(bmDoneNow())wizGo('pcWiz',2);
   if(shareId){$('phData').href=listApi(shareId);wiz('phWiz',3)}else{$('phShort').href=url;wiz('phWiz',2)}
 }
 const bmDoneNow=()=>{try{return!!localStorage.getItem('tripPlanner.bm')}catch(e){return false}};
+/**
+ * 📌 버튼이 보낸 리스트 받기
+ * 입력: 네이버 지도 탭(이 탭이 연 창)에서 postMessage로 온 리스트 데이터(JSON 글)
+ * 처리: 보낸 곳이 https://…naver.com 인지, 리스트 데이터인지 확인 → 가져오기 → 받았다고 답장(버튼이 복사 단계를 건너뜀)
+ * 출력: 장소 추가
+ */
+addEventListener('message',e=>{
+  if(!/^https:\/\/([a-z0-9-]+\.)*naver\.com$/.test(e.origin))return;
+  const t=typeof e.data==='string'?e.data:'';if(!t.includes('bookmarkList'))return;
+  if(readListJson(t))try{e.source&&e.source.postMessage('trip:ok',e.origin)}catch(_){}
+});
+/**
+ * 최근 가져온 리스트
+ * 입력: 리스트 ID, 이름, 장소 수(onlyIfNew: 링크만 붙였을 때는 이름 없이 기억)
+ * 처리: localStorage 'tripPlanner.lists'에 최근 5개 저장 → 링크 칸 아래 버튼으로 보여 줌
+ *       버튼을 누르면 그 리스트의 링크를 다시 넣은 것과 같음(새로 저장한 장소·영업 정보 다시 받기)
+ * 출력: #recent 버튼 줄
+ */
+function rememberList(id,name,n,onlyIfNew){
+  let a=[];try{a=JSON.parse(localStorage.getItem('tripPlanner.lists'))||[]}catch(e){}
+  const old=a.find(x=>x.id===id);if(onlyIfNew&&old)return;
+  a=[{id,name:name||(old&&old.name)||'',n:n||(old&&old.n)||0,at:Date.now()},...a.filter(x=>x.id!==id)].slice(0,5);
+  try{localStorage.setItem('tripPlanner.lists',JSON.stringify(a))}catch(e){}renderRecent();
+}
+function renderRecent(){
+  let a=[];try{a=JSON.parse(localStorage.getItem('tripPlanner.lists'))||[]}catch(e){}
+  const box=$('recent');box.hidden=!a.length;
+  box.innerHTML=a.length?'<span class="note">최근 리스트:</span>'+a.map(x=>`<button class="sm" type="button" data-id="${esc(x.id)}" title="다시 가져오기">↻ ${esc(x.name||'리스트 '+x.id.slice(0,6))}${x.n?' · '+x.n+'곳':''}</button>`).join(''):'';
+}
+$('recent').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const v='https://map.naver.com/p/favorite/sharedPlace/folder/'+b.dataset.id;$('navLink').value=v;onLink(v);
+  if(!online)toast(bmDoneNow()?'‘네이버 지도에서 열기’를 누른 뒤 📌 버튼을 누르세요':'아래 안내대로 리스트를 다시 담아 오세요')});
+renderRecent();
+/**
+ * 링크 칸에 넣은 글이 장소 이름 목록이면 ‘장소 이름만 붙여 넣기’로 옮김
+ * 입력: 붙여 넣은 글 / 처리: 리스트 데이터·네이버 링크가 아니고 이름이 하나 이상 나오면 이름 칸에 더함
+ * 출력: 옮겼으면 true
+ */
+function toNames(t){
+  if(!t||t.includes('bookmarkList'))return false;const {shareId,url}=parseShare(t);if(shareId||(url&&/naver\.(me|com)/.test(url)))return false;
+  if(!parseNames(t).length)return false;
+  $('names').value=($('names').value.trim()?$('names').value.trim()+'\n':'')+t;namesPreview();
+  $('namesBox').scrollIntoView({behavior:reduced()?'auto':'smooth',block:'center'});$('names').focus({preventScroll:true});
+  toast('장소 이름이라서 ‘장소 이름만 붙여 넣기’로 옮겼어요');return true}
+$('navLink').addEventListener('paste',e=>{if(toNames((e.clipboardData||window.clipboardData)?.getData('text')||''))e.preventDefault()});
+
 $('navLink').addEventListener('input',e=>onLink(e.target.value));
 /* 📋 붙여넣기: 클립보드를 읽을 수 있으면 바로, 막혀 있으면 칸에 커서를 둠 */
-$('pasteBtn').addEventListener('click',async()=>{try{const t=await navigator.clipboard.readText();if(!t)throw 0;$('navLink').value=t.length>300?'(리스트 데이터)':t;onLink(t)}catch(e){$('navLink').focus();toast(matchMedia('(pointer:coarse)').matches?'칸을 길게 눌러 붙여넣기 하세요':'칸에 Ctrl+V(맥 ⌘+V) 하세요')}});
+$('pasteBtn').addEventListener('click',async()=>{try{const t=await navigator.clipboard.readText();if(!t)throw 0;if(toNames(t))return;$('navLink').value=t.length>300?'(리스트 데이터)':t;onLink(t)}catch(e){$('navLink').focus();toast(matchMedia('(pointer:coarse)').matches?'칸을 길게 눌러 붙여넣기 하세요':'칸에 Ctrl+V(맥 ⌘+V) 하세요')}});
 $('pcOpen').addEventListener('click',e=>{if(e.target.closest('a'))$('pcPaste').focus({preventScroll:true})});
 $('pcPaste').addEventListener('input',e=>{if(e.target.value.includes('{')){readListJson(e.target.value);e.target.value=''}});
 $('phUrl2').addEventListener('input',e=>{const v=e.target.value;if(v.includes('bookmarkList')){readListJson(v);return}const {shareId}=parseShare(v);if(shareId){$('phData').href=listApi(shareId);wizGo('phWiz',3)}else if(v.trim())toast('주소에 folder/ 뒤 32자리가 없어요. 주소창의 주소 전체를 복사해 주세요.')});
@@ -1437,7 +1649,7 @@ $('copy').addEventListener('click',async()=>{
       const q=new URLSearchParams(location.search);const shared=['title','text','url'].map(k=>q.get(k)).filter(Boolean).join(' ');
       if(shared){history.replaceState(null,'',location.pathname);$('navLink').value=shared;onLink(shared)}}}}catch(e){}})();
 /* 시험용(동선 검토 스크립트가 씀): 화면에는 영향 없음 */
-window.__tp={makePlan:()=>makePlan(),simulate:(c,s)=>simulate(c,s),cost:r=>cost(r),getS:()=>S,setS:o=>{S=migrate(o)}};
+window.__tp={makePlan:()=>makePlan(),simulate:(c,s)=>simulate(c,s),cost:r=>cost(r),getS:()=>S,setS:o=>{S=migrate(o)},reset:()=>{S=blank();update(true,true)},apply:()=>applyPlan(true)};
 initMap();renderForm();applyPlan(true);
 }
 </script>
