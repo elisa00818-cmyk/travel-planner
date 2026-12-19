@@ -181,13 +181,29 @@ textarea.drop{min-height:64px;text-align:center;background:color-mix(in srgb,var
 .savegrp{display:contents}
 .btnlike{display:inline-flex;align-items:center;min-height:44px;border-radius:8px;border:1px solid var(--sea);color:var(--sea);padding:8px 14px;cursor:pointer;font-weight:500;font-size:16px}
 .btnlike:focus-within{outline:3px solid var(--coral);outline-offset:2px}
-#toast{position:fixed;z-index:1100;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;display:flex;gap:12px;align-items:center;z-index:1000}
+#toast{position:fixed;z-index:1300;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;display:flex;gap:12px;align-items:center}
 #toast.on{opacity:1}#toast.act{pointer-events:auto}
 #toast button{background:var(--bg);color:var(--ink);border:0;min-height:34px}
 .dlg{position:fixed;inset:0;background:#0007;display:grid;place-items:center;z-index:1200;padding:16px}
 .dlg[hidden]{display:none}
 .dlg>div{background:var(--card);border-radius:14px;padding:20px;max-width:420px;display:grid;gap:14px;box-shadow:0 10px 40px #0006}
 .dlg .chips{justify-content:flex-end}
+.hbtn .cur{font-size:14px;opacity:.9;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dlg>.tripsbox{max-width:720px;width:100%;max-height:calc(100vh - 32px);overflow:auto;align-content:start}
+.tripsh{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:-20px;background:var(--card);padding:4px 0;z-index:1}
+.tripsh h3{margin:0}
+.trip{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px}
+.trip.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.trip .tname{font-weight:700;font-size:16px;width:100%}
+.trip .badge2{display:inline-block;font-size:12px;background:var(--accent);color:#fff;border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.trip .chips{justify-content:flex-start}
+.tsec>summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:36px;display:flex;align-items:center}
+.tsec section{border-top:1px dashed var(--line);padding:8px 0}
+.tsec h4{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.tsec h5{margin:8px 0 2px;font-size:14px}
+.tsec dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:14px}.tsec dt{color:var(--muted)}.tsec dd{margin:0}
+.tsec ul,.tsec ol{margin:0;padding-left:20px;font-size:14px}.tsec li.sys{color:var(--muted)}
+.tsec .off{color:var(--muted);text-decoration:line-through}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:600px){.st2,.leg{grid-template-columns:60px minmax(0,1fr)}.st2 time{font-size:21px}}
 .vtabs{display:none}
@@ -218,7 +234,9 @@ textarea.drop{min-height:64px;text-align:center;background:color-mix(in srgb,var
   </div>
   <div class="hbtn">
     <span class="badge" id="mode">오프라인 계산 모드</span>
-    <button class="sm" id="newPlan">새 계획 만들기</button>
+    <span class="cur" id="curTrip" title="지금 보고 있는 여행"></span>
+    <button class="sm" id="tripsBtn">📂 내 여행</button>
+    <button class="sm" id="newPlan">＋ 새 여행</button>
     <a class="jump" href="#out">완성된 일정 보러 가기</a>
   </div>
 </header>
@@ -440,9 +458,15 @@ textarea.drop{min-height:64px;text-align:center;background:color-mix(in srgb,var
   <div class="chips"><button id="dlg2C">닫기</button><button class="pri" id="dlg2Copy">내용 복사</button></div>
 </div></div>
 <div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT"><div>
-  <h3 id="dlgT">새 계획을 만들까요?</h3>
-  <p style="margin:0">지금 입력한 여행 정보와 장소 목록을 모두 지웁니다. 지운 뒤 잠시 동안은 ‘되돌리기’로 되살릴 수 있어요.</p>
-  <div class="chips"><button id="dlgNo">취소</button><button class="pri" id="dlgYes">모두 지우고 새로 시작</button></div>
+  <h3 id="dlgT">새 여행을 시작할까요?</h3>
+  <p style="margin:0">지금 여행은 ‘📂 내 여행’에 그대로 저장돼 있어서 언제든 다시 열 수 있어요.</p>
+  <div class="chips"><button id="dlgNo">취소</button><button id="dlgCopy">지금 여행 복사해서 시작</button><button class="pri" id="dlgYes">빈 여행으로 시작</button></div>
+</div></div>
+<div class="dlg" id="tripsDlg" hidden role="dialog" aria-modal="true" aria-labelledby="tripsT"><div class="tripsbox">
+  <div class="tripsh"><h3 id="tripsT">📂 내 여행</h3><button class="sm" id="tripsX">닫기</button></div>
+  <p class="note" style="margin:0">입력할 때마다 이 기기(브라우저)에 자동으로 저장돼요. 이름을 눌러 바꿀 수 있어요. 다른 기기로 옮길 때는 ‘💾 계획 파일 저장’을 쓰세요.</p>
+  <div class="chips" style="justify-content:flex-start"><button class="pri sm" id="tripNew">＋ 새 여행</button></div>
+  <div id="tripList" style="display:grid;gap:10px"></div>
 </div></div>
 
 <script src="vendor/leaflet.js"></script>
@@ -578,14 +602,14 @@ const MEAL_RE=/음식|식당|맛집|한식|일식|중식|양식|분식|고기|�
 const isMealAuto=p=>{const c=String(p.cat||''),t=c+' '+(p.name||'');if(/카페|디저트|베이커리|커피|빵|아이스크림|술집|주점|포차|이자카야|와인|호프/.test(c))return false;return MEAL_RE.test(t)};
 const isMeal=p=>p.meal==='y'||(p.meal!=='n'&&isMealAuto(p));
 function blank(){
-  return{v:2,region:'',start:'',end:'',arr:{name:'',lat:null,lng:null,time:'10:00'},dep:{name:'',lat:null,lng:null,time:'18:00'},depSame:true,
+  return{v:2,tid:uid(),name:'',region:'',start:'',end:'',arr:{name:'',lat:null,lng:null,time:'10:00'},dep:{name:'',lat:null,lng:null,time:'18:00'},depSame:true,
     modes:{walk:true,transit:true,taxi:true,car:false,rent:false,bike:false},prime:'transit',taxiGain:20,
     rent:{name:'',lat:null,lng:null},ret:{name:'',lat:null,lng:null},retSame:true,rentPick:30,rentRet:20,
     style:'relaxed',visit:'night',bagFirst:false,bagLast:false,meals:defMeals(),fare:defFare(),traffic:true,wx:{},notes:'',notesApplied:'',hotel:{name:'',lat:null,lng:null,in:'15:00',out:'11:00'},places:[]};
 }
 function sample(){
   const P=(n,w,o={})=>{const c=CATALOG.find(r=>r[1]===n);return{id:uid(),ex:true,on:true,name:n,lat:c[2],lng:c[3],cat:c[4],open:c[5],close:c[6],stay:c[7],wait:c[8],w,closed:[],fDate:'',fTime:'',...o}};
-  return{...blank(),sampleLoc:true,region:'부산',start:'2026-12-24',end:'2026-12-26',
+  return{...blank(),isSample:true,sampleLoc:true,region:'부산',start:'2026-12-24',end:'2026-12-26',
     arr:{name:'부산역',lat:35.1152,lng:129.0422,time:'10:30'},dep:{name:'부산역',lat:35.1152,lng:129.0422,time:'18:00'},
     bagFirst:true,bagLast:true,notes:'숙소에 짐을 놓고 돌아다니고 싶어요',notesApplied:'숙소에 짐을 놓고 돌아다니고 싶어요',
     hotel:{name:'해운대 숙소',lat:35.1612,lng:129.1636,in:'15:00',out:'11:00'},
@@ -606,7 +630,24 @@ function migrate(o){
 }
 let S;try{const o=JSON.parse(localStorage.getItem('tripPlanner.v1'));if(o&&o.places)S=migrate(o)}catch(e){}
 if(!S)S=sample();
-const save=()=>{try{localStorage.setItem('tripPlanner.v1',JSON.stringify(S))}catch(e){}};
+/**
+ * 내 여행(여러 여행 저장)
+ * 입력: 지금 여행 S, localStorage 'tripPlanner.trips'(여행 id → 여행 내용)
+ * 처리: 저장할 때마다 지금 여행을 목록에도 덮어씀. 손대지 않은 예시와 빈 여행은 목록에 넣지 않음
+ * 출력: 저장된 여행 목록(최근 수정 순), 머리글의 지금 여행 이름
+ */
+const LIB='tripPlanner.trips';
+const libGet=()=>{try{return JSON.parse(localStorage.getItem(LIB))||{}}catch(e){return{}}};
+const libPut=o=>{try{localStorage.setItem(LIB,JSON.stringify(o));return true}catch(e){return false}};
+const tripEmpty=s=>(s.isSample&&!s.touched)||(!s.region&&!s.places.length&&!s.start);
+const mdRange=(a,b)=>{const f=d=>+d.slice(5,7)+'/'+(+d.slice(8,10));return b&&b!==a?f(a)+'–'+f(b):f(a)};
+const autoName=s=>(s.region||'이름 없는 여행')+(s.start?' '+mdRange(s.start,s.end):'');
+const tripName=s=>s.name||(s.isSample&&!s.touched?'예시: ':'')+autoName(s);
+let libWarned=false;
+const save=()=>{if(!S.tid)S.tid=uid();try{localStorage.setItem('tripPlanner.v1',JSON.stringify(S))}catch(e){}
+  let L=null;if(!tripEmpty(S)){L=libGet();S.updated=Date.now();L[S.tid]=S;
+    if(!libPut(L)&&!libWarned){libWarned=true;toast('저장 공간이 가득 찼어요. ‘내 여행’에서 안 쓰는 여행을 지워 주세요','',null,5000)}}
+  renderTripHead(L)};
 let AI_OK=false;
 let online=false;const routeCache={};let plan=null;let focusDay=-1;
 
@@ -1071,12 +1112,26 @@ const MODE_LABEL=m=>m==='car'?(S.modes.rent&&!S.modes.car?'렌터카':'자동차
  * 출력: PLANS {A,B,C}, 고른 계획 → plan
  */
 const PLAN_DEF={A:{name:'추천',desc:'이동과 날짜별 고르게를 함께 따짐'},B:{name:'이동 최소',desc:'가까운 곳끼리 몰아 이동 시간을 가장 줄임'},C:{name:'여유롭게',desc:'하루 한 곳 덜, 우선순위 1–3만'}};
-let PLANS={},planSel='A',altTimer=0;
+let PLANS={},planSel='A',altTimer=0,wantPlan=null;
 const planSig=P=>P.days.map(d=>d.seq.map(x=>x.id).join(',')).join('|');
 function computeAlts(){
   clearTimeout(altTimer);
   altTimer=setTimeout(()=>{PLANS.B=planCore(0,{ms:800});renderPlans();
-    altTimer=setTimeout(()=>{PLANS.C=planCore(1,{ms:800,maxAdj:-1,minW:3});renderPlans()},30)},60);
+    altTimer=setTimeout(()=>{PLANS.C=planCore(1,{ms:800,maxAdj:-1,minW:3});renderPlans();
+      if(wantPlan&&wantPlan!=='A'&&PLANS[wantPlan]&&planSig(PLANS[wantPlan])!==planSig(PLANS.A)){planSel=wantPlan;renderOut(true);save()}wantPlan=null},30)},60);
+}
+/**
+ * 일정 요약 저장본(내 여행 목록에서 다시 계산하지 않고 보여 주려고)
+ * 입력: 지금 보고 있는 계획, 넣은·전체 장소 수, 이동 시간, 교통비
+ * 처리: 날짜별 들르는 곳(시각·이름·끼니)만 추림
+ * 출력: {plan, placed, tot, move, fare, days[], unp[]} 또는 null
+ */
+function snapOf(P,placed,tot,mv,fare){
+  if(!P||!P.days.length)return null;
+  return{at:Date.now(),plan:planSel,placed,tot,move:mv,fare,
+    days:P.days.map(d=>({label:d.c.label,ok:d.r.ok,why:d.r.ok?'':d.r.why,move:d.r.ok?d.r.move:0,fare:d.r.ok?d.r.fare:0,
+      stops:d.r.ok?d.r.items.filter(it=>it.k==='stop').map(it=>({t:fmt(it.t),n:it.p.name,e:emo(it.p),m:it.meal&&!it.p.sys?it.meal:'',sys:!!it.p.sys})):[]})),
+    unp:P.unplaced.map(u=>({n:u.p.name,why:u.why}))};
 }
 function renderPlans(){
   const A=PLANS.A;if(!A||!A.days.length){$('plans').innerHTML='';return}
@@ -1094,6 +1149,7 @@ function renderOut(keep){
   const mv=ok.reduce((n,d)=>n+d.r.move,0),fare=ok.reduce((n,d)=>n+d.r.fare,0);
   const cnt={};ok.forEach(d=>d.r.items.forEach(it=>{if(it.k==='leg'&&it.tr.min>=1)cnt[it.tr.mode]=(cnt[it.tr.mode]||0)+1}));
   $('title').textContent=(S.region||'여행')+' '+(D.length?D.length+'일 ':'')+'동선';
+  S.planSel=planSel;S.snap=snapOf(plan,placed,tot,mv,fare);
   $('sum').innerHTML=D.length?`<div><b>${placed} / ${tot}</b><span>일정에 넣은 장소</span></div><div><b>${dur(mv)}</b><span>총 이동 시간(추정)</span></div><div><b>${won(fare)}</b><span>교통비(추정, ${S.fare.people}명${S.fare.people>1?' 합계':''})</span></div><div><b>${Object.entries(cnt).map(([k,v])=>MODE_LABEL(k)+' '+v).join(' · ')||'—'}</b><span>구간 수</span></div>`:'';
   $('tabs').innerHTML=D.length?`<button class="sm" data-d="-1" aria-pressed="${focusDay<0}">전체</button>`+D.map((d,i)=>`<button class="sm" data-d="${i}" aria-pressed="${focusDay===i}"><span class="dot" style="background:${DAY_COLORS[i%7]}"></span>${i+1}일차</button>`).join(''):'';
   const W=[];
@@ -1274,7 +1330,7 @@ function applyNotes(){
  * 출력: 저장, 적용 버튼 상태
  */
 let dirty=false;
-const update=(form,now)=>{save();summaries();if(form)renderForm();if(now)applyPlan(true);else{dirty=true;refreshApply()}};
+const update=(form,now)=>{if(!now)S.touched=true;save();summaries();if(form)renderForm();if(now)applyPlan(true);else{dirty=true;refreshApply()}};
 function refreshApply(){
   document.querySelectorAll('[data-apply]').forEach(b=>b.disabled=!dirty);
   $('dirtyMsg').textContent=dirty?'바뀐 내용이 있어요':'✓ 일정에 반영됨';
@@ -1346,14 +1402,93 @@ $('places').addEventListener('click',e=>{const card=e.target.closest('.pl');if(!
 });
 $('allOn').addEventListener('click',()=>{S.places.forEach(p=>p.on=true);renderPlaces();update()});
 $('allOff').addEventListener('click',()=>{S.places.forEach(p=>p.on=false);renderPlaces();update()});
-$('example').addEventListener('click',()=>{const prev=S;S=sample();focusDay=-1;lastFit='';update(true,true);toast('예시 여행을 불러왔습니다','되돌리기',()=>{S=prev;lastFit='';update(true,true)})});
+$('example').addEventListener('click',()=>{const prev=S;save();S=sample();focusDay=-1;lastFit='';update(true,true);toast('예시 여행을 불러왔습니다','되돌리기',()=>{S=prev;lastFit='';update(true,true)})});
 /* 새 계획(초기화): 확인 창 → 모두 지움 → 잠시 동안 되돌리기 가능 */
 $('newPlan').addEventListener('click',()=>{$('dlg').hidden=false;$('dlgYes').focus()});
 $('dlgNo').addEventListener('click',()=>{$('dlg').hidden=true;$('newPlan').focus()});
 $('dlg').addEventListener('keydown',e=>{if(e.key==='Escape')$('dlgNo').click()});
-$('dlgYes').addEventListener('click',()=>{const prev=S;S=blank();focusDay=-1;lastFit='';$('dlg').hidden=true;$('importNote').textContent='';update(true,true);
-  document.querySelector('#form details').open=true;$('region').focus();toast('새 계획을 시작합니다','되돌리기',()=>{S=prev;lastFit='';update(true,true)})});
-$('plans').addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(!b||b.disabled)return;planSel=b.dataset.plan;focusDay=-1;lastFit='';renderOut(true);toast('Plan '+planSel+' · '+PLAN_DEF[planSel].name+' 계획을 보고 있어요')});
+$('dlgYes').addEventListener('click',()=>newTrip(false));
+$('dlgCopy').addEventListener('click',()=>newTrip(true));
+/**
+ * 새 여행 시작
+ * 입력: copy(지금 여행을 복사할지)
+ * 처리: 지금 여행은 목록에 남겨 두고, 새 id로 빈 여행(또는 복사본)을 만듦
+ * 출력: 새 여행 화면, ‘되돌리기’로 이전 여행으로 돌아가기
+ */
+function newTrip(copy){const prev=S;save();
+  S=copy?{...migrate(JSON.parse(JSON.stringify(S))),tid:uid(),name:tripName(S)+' (복사본)',isSample:false,touched:true}:blank();
+  focusDay=-1;lastFit='';$('dlg').hidden=true;$('tripsDlg').hidden=true;$('importNote').textContent='';update(true,true);
+  if(isM())setView('in');document.querySelector('#form details').open=true;$('region').focus();
+  toast(copy?'복사본을 만들었어요':'새 여행을 시작합니다','되돌리기',()=>{const L=libGet();delete L[S.tid];libPut(L);S=prev;lastFit='';update(true,true)})}
+/**
+ * 내 여행 창
+ * 입력: 저장된 여행들
+ * 처리: 카드마다 이름(바로 고치기)·날짜·장소 수, ‘섹션별로 보기’(여행 정보·장소·일정·넣지 못한 곳), 열기·복사본·삭제
+ * 출력: 목록 화면, 고른 여행 열기
+ */
+function renderTripHead(L){L=L||libGet();const n=Object.keys(L).length;
+  $('tripsBtn').textContent='📂 내 여행'+(n?' '+n:'');$('curTrip').textContent=tripName(S)}
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'방금':m<60?m+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'};
+function tripSections(t){
+  const sn=t.snap,on=t.places.filter(p=>p.on),st=STYLES[t.style]||STYLES.relaxed;
+  const ML={walk:'도보',transit:'대중교통',taxi:'택시',car:'자가용',rent:'렌터카',bike:'자전거'};
+  const go=k=>`<button class="sm" type="button" data-tgo="${k}">이 부분 고치기</button>`;
+  const meals=['b','l','d'].filter(k=>t.meals&&t.meals[k]&&t.meals[k].on).map(k=>({b:'아침',l:'점심',d:'저녁'})[k]).join('·')||'없음';
+  let h=`<section><h4>1. 여행 정보 ${go('1')}</h4><dl>
+    <dt>지역</dt><dd>${esc(t.region||'—')}</dd>
+    <dt>날짜</dt><dd>${t.start?esc(t.start)+' ~ '+esc(t.end||''):'—'}</dd>
+    <dt>도착</dt><dd>${esc(t.arr.name||'—')} ${esc(t.arr.time||'')}</dd>
+    <dt>떠나는 곳</dt><dd>${esc((t.depSame?t.arr.name:t.dep.name)||'—')} ${esc(t.dep.time||'')}</dd>
+    <dt>숙소</dt><dd>${esc(t.hotel.name||'—')}</dd>
+    <dt>교통수단</dt><dd>${Object.keys(ML).filter(k=>t.modes[k]).map(k=>ML[k]).join(', ')||'—'}${t.fare?` · ${t.fare.people}명${+t.fare.budget?' · 하루 '+won(+t.fare.budget)+'까지':''}`:''}</dd>
+    <dt>스타일</dt><dd>${esc(st.name)} · 식사 ${meals}</dd>
+    ${t.notes?`<dt>특이사항</dt><dd>${esc(t.notes)}</dd>`:''}</dl></section>`;
+  h+=`<section><h4>2. 장소 (켜진 ${on.length} / 전체 ${t.places.length}) ${go('6')}</h4>${t.places.length?`<ul>${t.places.slice(0,80).map(p=>`<li class="${p.on?'':'off'}">${esc(p.name)} <span class="note">· 우선순위 ${6-p.w}${p.fTime?' · '+esc(p.fDate||'')+' '+esc(p.fTime):''}</span></li>`).join('')}${t.places.length>80?`<li>그 밖에 ${t.places.length-80}곳</li>`:''}</ul>`:'<p class="note">아직 장소가 없어요.</p>'}</section>`;
+  if(sn){h+=`<section><h4>3. 일정 · Plan ${esc(sn.plan)} (${sn.placed}/${sn.tot}곳 · 이동 ${dur(sn.move)} · 교통비 ${won(sn.fare)}) ${go('out')}</h4>`+
+    sn.days.map((d,i)=>`<h5>${i+1}일차 · ${esc(d.label)}</h5>`+(d.ok?`<ol>${d.stops.map(x=>`<li class="${x.sys?'sys':''}">${esc(x.t)} ${x.e} ${esc(x.n)}${x.m?' ['+esc(x.m)+']':''}</li>`).join('')}</ol>`:`<p class="note">일정을 맞추지 못함: ${esc(d.why)}</p>`)).join('')+
+    `<p class="note">마지막으로 ‘일정에 적용’한 내용이에요.</p></section>`;
+    if(sn.unp.length)h+=`<section><h4>4. 넣지 못한 장소 (${sn.unp.length})</h4><ul>${sn.unp.slice(0,40).map(u=>`<li>${esc(u.n)} <span class="note">— ${esc(u.why)}</span></li>`).join('')}</ul></section>`}
+  else h+=`<section><h4>3. 일정</h4><p class="note">아직 일정이 없어요. 날짜와 도착 장소를 넣고 ‘일정에 적용’을 누르세요.</p></section>`;
+  return h;
+}
+const OPEN_TRIPS=new Set();
+function renderTrips(){
+  const L=libGet();if(!tripEmpty(S))L[S.tid]=S;
+  const arr=Object.values(L).sort((a,b)=>(a.tid===S.tid?-1:b.tid===S.tid?1:(b.updated||0)-(a.updated||0)));
+  if(!L[S.tid])arr.unshift(S);
+  $('tripList').innerHTML=arr.map(t=>{const cur=t.tid===S.tid,on=t.places.filter(p=>p.on).length,sn=t.snap;
+    return`<article class="trip${cur?' cur':''}" data-tid="${esc(t.tid)}">
+      <div><input class="tname" type="text" aria-label="여행 이름" value="${esc(t.name||'')}" placeholder="${esc(autoName(t))}">${cur?'<span class="badge2">지금 보는 중</span>':''}
+      <div class="note">${t.start?esc(mdRange(t.start,t.end)):'날짜 없음'} · 장소 ${on}곳${sn?` · Plan ${esc(sn.plan)} ${sn.placed}곳 넣음`:''} · ${t.updated&&!tripEmpty(t)?ago(t.updated)+' 저장':'아직 저장 안 됨(내용을 넣으면 저장돼요)'}</div></div>
+      <details class="tsec"${OPEN_TRIPS.has(t.tid)?' open':''}><summary>섹션별로 보기</summary>${tripSections(t)}</details>
+      <div class="chips">${cur?'':'<button class="sm pri" type="button" data-topen>열기</button>'}<button class="sm" type="button" data-tdup>복사본 만들기</button>${tripEmpty(t)&&cur?'':'<button class="sm" type="button" data-tdel>삭제</button>'}</div></article>`}).join('');
+}
+function openTrip(tid,quiet){const L=libGet();const t=L[tid];if(!t)return;save();
+  S=migrate(t);wantPlan=S.planSel||'A';focusDay=-1;lastFit='';$('importNote').textContent='';update(true,true);
+  if(!quiet)toast(tripName(S)+' 여행을 열었어요')}
+const showTrips=()=>{renderTrips();$('tripsDlg').hidden=false;$('tripsX').focus()};
+$('tripsBtn').addEventListener('click',showTrips);
+$('curTrip').addEventListener('click',showTrips);
+$('tripsX').addEventListener('click',()=>{$('tripsDlg').hidden=true;$('tripsBtn').focus()});
+$('tripsDlg').addEventListener('keydown',e=>{if(e.key==='Escape')$('tripsX').click()});
+$('tripsDlg').addEventListener('click',e=>{if(e.target===$('tripsDlg'))$('tripsX').click()});
+$('tripNew').addEventListener('click',()=>{$('tripsDlg').hidden=true;$('dlg').hidden=false;$('dlgYes').focus()});
+$('tripList').addEventListener('toggle',e=>{const c=e.target.closest&&e.target.closest('.trip');if(!c||!e.target.matches('details'))return;e.target.open?OPEN_TRIPS.add(c.dataset.tid):OPEN_TRIPS.delete(c.dataset.tid)},true);
+$('tripList').addEventListener('input',e=>{if(!e.target.matches('.tname'))return;const tid=e.target.closest('.trip').dataset.tid,v=e.target.value.trim();
+  if(tid===S.tid){S.name=v;S.touched=true;save()}else{const L=libGet();if(L[tid]){L[tid].name=v;libPut(L)}}renderTripHead()});
+$('tripList').addEventListener('click',e=>{const c=e.target.closest('.trip');if(!c)return;const tid=c.dataset.tid;
+  if(e.target.closest('[data-topen]')){$('tripsDlg').hidden=true;openTrip(tid)}
+  else if(e.target.closest('[data-tdup]')){if(tid!==S.tid)openTrip(tid,true);newTrip(true)}
+  else if(e.target.closest('[data-tdel]')){const L=libGet();const t=L[tid]||(tid===S.tid?S:null);if(!t)return;const nm=tripName(t);
+    delete L[tid];libPut(L);OPEN_TRIPS.delete(tid);
+    if(tid===S.tid){const rest=Object.values(L).sort((a,b)=>(b.updated||0)-(a.updated||0));S=rest.length?migrate(rest[0]):blank();wantPlan=S.planSel||'A';focusDay=-1;lastFit='';update(true,true)}
+    else renderTripHead();
+    renderTrips();toast(nm+' 삭제','되돌리기',()=>{const L2=libGet();L2[tid]=t;libPut(L2);renderTripHead();if(!$('tripsDlg').hidden)renderTrips()},5000)}
+  else{const g=e.target.closest('[data-tgo]');if(!g)return;const k=g.dataset.tgo;if(tid!==S.tid)openTrip(tid,true);$('tripsDlg').hidden=true;
+    if(k==='out'){if(isM())setView('out');else $('out').scrollIntoView({block:'start'})}
+    else{if(isM())setView('in');const d=document.querySelectorAll('#form details.sec')[+k-1];if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:'start'}),40)}}}
+});
+$('plans').addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(!b||b.disabled)return;planSel=b.dataset.plan;focusDay=-1;lastFit='';renderOut(true);save();toast('Plan '+planSel+' · '+PLAN_DEF[planSel].name+' 계획을 보고 있어요')});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;focusDay=+b.dataset.d;
   $('tabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMap();
   if(focusDay>=0)document.querySelectorAll('.day')[focusDay]?.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'})});
@@ -1950,7 +2085,7 @@ $('saveGrp').addEventListener('click',e=>{const b=e.target.closest('[data-save]'
 /** 계획 파일 불러오기: 저장해 둔 .json을 읽어 그대로 이어서 고침(되돌리기 가능) */
 $('loadJson').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const j=JSON.parse(await f.text());const st=j.state||j;if(!st||!Array.isArray(st.places))throw 0;
-    const prev=S;S=migrate(st);focusDay=-1;lastFit='';update(true,true);toast('계획 파일을 불러왔습니다','되돌리기',()=>{S=prev;lastFit='';update(true,true)})}
+    const prev=S;save();S=migrate(st);S.tid=uid();S.isSample=false;S.touched=true;focusDay=-1;lastFit='';update(true,true);toast('계획 파일을 불러왔어요 · 내 여행에 새로 저장됨','되돌리기',()=>{S=prev;lastFit='';update(true,true)})}
   catch(err){toast('여행 동선 도우미의 계획 파일이 아니에요')}});
 getDL().then(dl=>{if(dl===null){$('saveGrp').hidden=true;$('saveGrp').style.display='none';$('saveNote').textContent='이 화면에서는 파일 저장을 쓸 수 없어요. ‘일정 텍스트 복사’를 써 주세요.'}});
 $('copy').addEventListener('click',async()=>{
@@ -1968,7 +2103,7 @@ $('copy').addEventListener('click',async()=>{
       if(shared){history.replaceState(null,'',location.pathname);$('navLink').value=shared;onLink(shared)}}}}catch(e){}})();
 /* 시험용(동선 검토 스크립트가 씀): 화면에는 영향 없음 */
 window.__tp={makePlan:()=>makePlan(),simulate:(c,s)=>simulate(c,s),cost:r=>cost(r),getS:()=>S,setS:o=>{S=migrate(o)},reset:()=>{S=blank();update(true,true)},apply:()=>applyPlan(true)};
-initMap();renderForm();applyPlan(true);
+initMap();renderForm();wantPlan=S.planSel||'A';applyPlan(true);
 }
 </script>
 </body>
