@@ -27,6 +27,7 @@
 |---|---|
 | `index.html` | 앱 전체 (약 1450줄). 입력 폼, 플래너, 지도, 출력, 파일 저장 |
 | `server.js` | 선택용 Node 18+ 서버(의존성 없음). `/api/health`, `/api/search`, `/api/import`(리스트와 영업시간), `/api/route`, 정적 파일 제공 |
+| `tools/build-preview.js` | 채팅 앱 옆 패널에서 볼 단일 파일 미리보기(`preview/index.html`)를 만들어요. 작업 순서는 `CLAUDE.md` 참고 |
 | `tools/bookmarklet.js` | 네이버 지도 페이지에서 실행하는 북마클릿 원본. terser로 압축해 `index.html`의 `#bm` href에 넣어요 |
 | `app/` | PWA 파일: `manifest.webmanifest`(안드로이드 공유 대상 `share_target`), `sw.js`, 아이콘 |
 | `kr-sgg.json` | 시군구 경계 지도 데이터 (KOSTAT 2018 TopoJSON) |
