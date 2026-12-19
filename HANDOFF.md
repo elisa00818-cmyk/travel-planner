@@ -19,6 +19,7 @@
   - 마지막 버전: `1797559978-74fc`. 실제로 올리기 전에 `get_artifact`로 현재 버전을 다시 확인하세요.
   - 올려 둔 파일: `index.html`, `kr-sgg.json`, `vendor/leaflet.js`, `vendor/leaflet.css`
   - capabilities: `{downloads:{}}`. 파일 저장 기능에 쓰여요.
+- **GitHub 저장소:** `elisa00818-cmyk/travel-planner` (비공개, 기본 브랜치 `main`). 모든 파일이 올라가 있어요.
 - **서버 버전(`server.js`)은 아직 배포하지 않았어요.** Render 배포용 `render.yaml`만 준비돼 있어요.
 
 ## 3. 파일 구성
@@ -112,7 +113,7 @@
 
 ## 7. ⚠️ 새 세션에서 이어 가려면
 이 클라우드 컨테이너는 세션이 끝나면 **사라져요.** 새 세션에서는 아래 중 하나로 파일을 다시 가져와야 해요.
-1. **GitHub 저장소에 올리기 (추천):** 새 세션에서 그 저장소를 선택하면 바로 이어서 작업할 수 있어요.
+1. **GitHub 저장소 (완료):** 새 세션을 만들 때 `elisa00818-cmyk/travel-planner`를 선택하면 바로 이어서 작업할 수 있어요.
 2. **`travel-planner.zip` 받아 두기:** 새 세션에 올려서 풀면 돼요.
 3. **아티팩트에서 받기:** `index.html`, `kr-sgg.json`, `vendor/`는 아티팩트에서 다시 받을 수 있어요(`read_artifact`, `list_files`).
    - 단, `server.js`, `tools/`, `app/`, `README.md`, `HANDOFF.md`는 아티팩트에 없어요.
