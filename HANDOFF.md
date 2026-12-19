@@ -19,6 +19,7 @@
   - 마지막 버전: `1797559978-74fc`. 실제로 올리기 전에 `get_artifact`로 현재 버전을 다시 확인하세요.
   - 올려 둔 파일: `index.html`, `kr-sgg.json`, `vendor/leaflet.js`, `vendor/leaflet.css`
   - capabilities: `{downloads:{}}`. 파일 저장 기능에 쓰여요.
+- **비공개 미리보기 아티팩트:** https://claude.ai/artifact/2onQ6QEE95RFEUjU3djYFg (slug `0ea15466-74c4-4b3d-a07e-9eba941b4d7f`). 작업 중 변경은 여기에 먼저 올려 보여 줘요. 사용법은 `CLAUDE.md` 참고.
 - **GitHub 저장소:** `elisa00818-cmyk/travel-planner` (비공개, 기본 브랜치 `main`). 모든 파일이 올라가 있어요.
 - **서버 버전(`server.js`)은 아직 배포하지 않았어요.** Render 배포용 `render.yaml`만 준비돼 있어요.
 
