@@ -1007,7 +1007,7 @@ function emo(p){
   return'📍';
 }
 const PROV={11:'서울',21:'부산',22:'대구',23:'인천',24:'광주',25:'대전',26:'울산',29:'세종',31:'경기',32:'강원',33:'충북',34:'충남',35:'전북',36:'전남',37:'경북',38:'경남',39:'제주'};
-let map=null,geo=null,routeLayer=null,lastFit='';
+let map=null,geo=null,routeLayer=null,lastFit='',NV=null;
 /**
  * TopoJSON 풀기
  * 입력: 통계청 시군구 경계 TopoJSON(양자화·델타 인코딩)
@@ -1051,6 +1051,31 @@ function initMap(){
   const ro=new ResizeObserver(()=>map.invalidateSize());ro.observe($('map'));
 }
 /**
+ * 네이버 지도로 바꾸기(Cloudflare·서버 모드에서 NCP Maps 키가 있을 때)
+ * 입력: keyId — NCP console의 Maps Application Client ID(공개용, 등록한 사이트 주소에서만 동작)
+ * 처리: 네이버 지도 JS v3를 불러와 Leaflet 지도를 네이버 지도로 바꿈. 불러오기·인증에 실패하면 원래 지도를 그대로 씀
+ * 출력: NV={m: naver.maps.Map, objs: 그린 표지·선}, map(크기 맞추기용 얇은 껍데기)
+ */
+function loadNaverMap(keyId){
+  if(!keyId||NV||!$('map'))return;
+  window.navermap_authFailure=()=>{if(!NV)return;NV=null;$('map').innerHTML='';initMap();lastFit='';try{drawMap()}catch(e){lastFit=''}
+    $('mapNote').textContent='네이버 지도 인증에 실패해 기본 지도로 보여 줘요. (NCP console에서 이 사이트 주소를 Web 서비스 URL에 등록했는지 확인)'};
+  const sc=document.createElement('script');
+  sc.src='https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId='+encodeURIComponent(keyId);
+  sc.onload=()=>{try{
+    if(!window.naver||!naver.maps)return;
+    if(map&&map.remove)map.remove();const el=$('map');el.innerHTML='';el.className='';
+    const m=new naver.maps.Map(el,{center:new naver.maps.LatLng(36.2,127.9),zoom:7,minZoom:6,zoomControl:true,
+      zoomControlOptions:{position:naver.maps.Position.TOP_RIGHT,style:naver.maps.ZoomControlStyle.SMALL},mapDataControl:false,scaleControl:true});
+    naver.maps.Event.addListener(m,'click',e=>{if(pick)setPicked(e.coord.lat(),e.coord.lng())});
+    NV={m,objs:[]};
+    map={nv:true,invalidateSize(){try{const e=$('map');m.setSize(new naver.maps.Size(e.offsetWidth,e.offsetHeight))}catch(x){}}};
+    $('mapNote').textContent='지도: NAVER Maps. 경로선은 장소 사이를 이은 선이고, 이동 시간은 추정치예요(‘실제 경로로 이동시간 보정’을 누르면 네이버 길찾기로 다시 계산).';
+    lastFit='';drawMap();
+  }catch(e){NV=null}};
+  document.head.append(sc);
+}
+/**
  * 노선 그리기
  * 입력: plan, focusDay(-1이면 전체)
  * 처리: 날짜별 색으로 구간을 잇되 수단에 따라 선 모양(대중교통 실선·도보 점선·택시/차 긴 점선),
@@ -1060,13 +1085,22 @@ function initMap(){
  */
 function drawMap(){
   if(!map||!plan)return;
-  if(routeLayer)routeLayer.remove();routeLayer=L.layerGroup().addTo(map);
   const pts=[];const used=new Set();
-  const mk=(p,col,num,cls,tip)=>{const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:`<div class="mk ${cls}" style="--c:${col}">${emo(p)}${num?`<b>${num}</b>`:''}</div>`,iconSize:[34,34],iconAnchor:[17,17]}),keyboard:false,zIndexOffset:cls.includes('base')?1000:0}).addTo(routeLayer);m.bindTooltip(tip||p.name||'',{direction:'top',offset:[0,-16]});m.on('click',()=>{if(pick)setPicked(p.lat,p.lng)});return m};
+  const html=(p,col,num,cls)=>`<div class="mk ${cls}" style="--c:${col}">${emo(p)}${num?`<b>${num}</b>`:''}</div>`;
+  let mk,line;
+  if(NV){const N=naver.maps,M=NV.m;NV.objs.forEach(o=>o.setMap(null));NV.objs=[];
+    mk=(p,col,num,cls,tip)=>{const o=new N.Marker({map:M,position:new N.LatLng(p.lat,p.lng),title:tip||p.name||'',zIndex:cls.includes('base')?1000:100,
+      icon:{content:html(p,col,num,cls),anchor:new N.Point(17,17)}});N.Event.addListener(o,'click',()=>{if(pick)setPicked(p.lat,p.lng)});NV.objs.push(o);return o};
+    line=(a,b,col,dim,m)=>NV.objs.push(new N.Polyline({map:M,path:[new N.LatLng(a.lat,a.lng),new N.LatLng(b.lat,b.lng)],strokeColor:col,strokeWeight:dim?2:4,strokeOpacity:dim?.25:.9,
+      strokeStyle:m==='walk'?'shortdot':m==='transit'?'solid':'shortdash',strokeLineCap:'round'}));
+  }else{
+  if(routeLayer)routeLayer.remove();routeLayer=L.layerGroup().addTo(map);
+  line=(a,b,col,dim,m)=>L.polyline([[a.lat,a.lng],[b.lat,b.lng]],{color:col,weight:dim?2:4,opacity:dim?.25:.9,dashArray:m==='walk'?'2 7':m==='transit'?null:'10 7',lineCap:'round',interactive:false}).addTo(routeLayer);
+  mk=(p,col,num,cls,tip)=>{const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:`<div class="mk ${cls}" style="--c:${col}">${emo(p)}${num?`<b>${num}</b>`:''}</div>`,iconSize:[34,34],iconAnchor:[17,17]}),keyboard:false,zIndexOffset:cls.includes('base')?1000:0}).addTo(routeLayer);m.bindTooltip(tip||p.name||'',{direction:'top',offset:[0,-16]});m.on('click',()=>{if(pick)setPicked(p.lat,p.lng)});return m};}
   plan.days.forEach((d,i)=>{
     if(!d.r.ok)return;const col=DAY_COLORS[i%DAY_COLORS.length];const dim=focusDay>=0&&focusDay!==i;
     for(const it of d.r.items){if(it.k!=='leg'||it.tr.min<1)continue;const m=it.tr.mode;
-      L.polyline([[it.from.lat,it.from.lng],[it.to.lat,it.to.lng]],{color:col,weight:dim?2:4,opacity:dim?.25:.9,dashArray:m==='walk'?'2 7':m==='transit'?null:'10 7',lineCap:'round',interactive:false}).addTo(routeLayer)}
+      line(it.from,it.to,col,dim,m)}
     let n=0;d.r.items.forEach(it=>{if(it.p&&it.p.lat!=null&&(!dim))pts.push([it.p.lat,it.p.lng]);
       if(it.k!=='stop'||it.p.sys)return;n++;used.add(it.p.id);mk(it.p,col,n,dim?'dim':'',`${i+1}일차 ${n}. ${it.p.name} (${fmt(it.t)})`)});
   });
@@ -1077,7 +1111,11 @@ function drawMap(){
   if(S.modes.rent&&S.rent.lat!=null)bases.push({...S.rent,kind:'rent',name:'렌터카 · '+(S.rent.name||'대여 장소')});
   bases.forEach(b=>{mk(b,'var(--ink)','','base');pts.push([b.lat,b.lng])});
   const sig=JSON.stringify([focusDay,pts.length,pts[0],pts[pts.length-1]]);
-  if(pts.length&&sig!==lastFit){lastFit=sig;map.fitBounds(L.latLngBounds(pts).pad(.12),{maxZoom:14,animate:!reduced()})}
+  if(pts.length&&sig!==lastFit){lastFit=sig;
+    if(NV){const N=naver.maps,la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]);
+      NV.m.fitBounds(new N.LatLngBounds(new N.LatLng(Math.min(...la),Math.min(...lo)),new N.LatLng(Math.max(...la),Math.max(...lo))),{top:40,right:40,bottom:40,left:40});
+      if(NV.m.getZoom()>14)NV.m.setZoom(14)}
+    else map.fitBounds(L.latLngBounds(pts).pad(.12),{maxZoom:14,animate:!reduced()&&$('map').offsetWidth>0})}
 }
 
 /* ---------- 지도에서 위치 고르기 ---------- */
@@ -2154,7 +2192,7 @@ $('copy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(t);toast('일정을 복사했습니다')}catch(e){toast('복사가 막혀 있습니다')}
 });
 
-(async()=>{if(/claude|frame/.test(location.hostname)||location.protocol==='file:')return;try{const r=await fetch('api/health');if(r.ok){const j=await r.json();if(j&&j.ok){online=true;$('mode').textContent='서버 모드 · '+(['네이버 리스트 연결',j.naverSearch?'네이버 검색 연결':'',j.directions?'경로 API 연결':''].filter(Boolean).join(' · '));$('refine').hidden=!j.directions;$('nvServer').hidden=false;$('nvManual').hidden=true;
+(async()=>{if(/claude|frame/.test(location.hostname)||location.protocol==='file:')return;try{const r=await fetch('api/health');if(r.ok){const j=await r.json();if(j&&j.ok){online=true;if(j.mapKeyId)loadNaverMap(j.mapKeyId);$('mode').textContent='서버 모드 · '+(['네이버 리스트 연결',j.naverSearch?'네이버 검색 연결':'',j.directions?'경로 API 연결':''].filter(Boolean).join(' · '));$('refine').hidden=!j.directions;$('nvServer').hidden=false;$('nvManual').hidden=true;
       /* 휴대폰 앱처럼: 설치 정보·서비스 워커, 네이버 지도 앱 '공유'로 들어온 링크 처리 */
       const ml=document.createElement('link');ml.rel='manifest';ml.href='manifest.webmanifest';document.head.append(ml);
       if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

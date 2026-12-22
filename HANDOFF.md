@@ -128,6 +128,9 @@
 - [x] 2026-12-21 중간에 숙소 바꾸기: `S.stays[{id,date(첫 밤),name,lat,lng,in,out,bag}]`, `nightHotel(date)`가 밤별 숙소를 정해요.
   `dayCtx`: 전날 밤 숙소에서 출발, 그날 밤 숙소로 귀가. 옮기는 날은 체크아웃 시각 전에 출발하고, `bag`이 켜져 있으면 새 숙소에 짐부터 맡겨요(`bag3`). 위치 칸 키 `stay:{id}`는 `locOf()`로 찾아요.
 - [x] 2026-12-21 공개 페이지에 반영(버전 `1797894194-c483`, capabilities `{downloads:{}, sample:{webSearch:true}}`). 교수님 피드백용으로 카카오톡 공유 예정.
+- [x] 2026-12-22 Cloudflare Pages + NCP Maps(교수님 제안): `lib/api.mjs`(공용 API 로직) ← `functions/api/[[path]].js`(Cloudflare), `server.js`(Render·로컬).
+  `tools/build-cf.js` → `dist/`, `wrangler.toml`. `/api/health`가 `mapKeyId`를 주면 `loadNaverMap()`이 Leaflet을 네이버 지도로 바꿔요(인증 실패 시 되돌림).
+  /api/search: 검색 API 키 없으면 NCP Geocoding. 사용자 할 일: NCP·Cloudflare 가입과 키 입력(`docs/cloudflare.md`). 실제 키·실제 Cloudflare로는 아직 시험 못 함.
 - [ ] (아이디어) 네이버 의존 더 줄이기: 카카오·구글 목록 지원, 공식 API나 제휴 검토.
 - [ ] (아이디어) 실제 길찾기 API로 이동시간 보정을 기본으로 하기, 여행 중에 쓰는 "다음 장소" 모드.
 

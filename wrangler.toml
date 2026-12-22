@@ -1,0 +1,5 @@
+# Cloudflare Pages 설정 (GitHub 연결 배포와 `npx wrangler pages deploy` 둘 다 이 값을 씀)
+# API 키는 여기에 쓰지 말고 Cloudflare 대시보드 → 프로젝트 → Settings → Variables and Secrets에 넣기
+name = "travel-planner"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"

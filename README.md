@@ -126,3 +126,6 @@ NAVER_CLIENT_ID=… NAVER_CLIENT_SECRET=… NCP_KEY_ID=… NCP_KEY=… ODSAY_KEY
 - 5번에서 「＋ 중간에 숙소 바꾸기」로 숙소를 더 넣고, 그 숙소의 첫 밤 날짜를 골라요(2박 이상일 때).
 - 밤마다 그날 묵는 숙소로 돌아가고, 다음 날은 그 숙소에서 출발해요. 숙소 가까운 장소가 그 날짜에 모이도록 다시 짜요.
 - 옮기는 날은 전 숙소 체크아웃 시각 전에 출발하고, 원하면 새 숙소에 짐부터 맡긴 뒤 다녀요.
+
+## Cloudflare 무료 사이트 + 네이버 지도
+`docs/cloudflare.md`에 순서가 있어요. 요약: NCP console에서 Maps Application(Dynamic Map·Geocoding·Directions 5) 키 발급 → Cloudflare Pages에 저장소 연결(빌드 `node tools/build-cf.js`, 출력 `dist`) → `NCP_KEY_ID`·`NCP_KEY` 입력 → NCP에 사이트 주소 등록.
