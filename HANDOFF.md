@@ -108,6 +108,13 @@
    6. 네이버가 같은 기능을 직접 낼 위험
    7. 혼자 운영하는 부담과 개인정보 문제
 
+## Cloudflare 사이트 (2026-12-23 확인)
+- 주소: https://travel-planner-ccm.pages.dev (GitHub `main` 연결, 자동 배포). 사이트·`/api/health`·네이버 저장 리스트 가져오기 ✅
+- NCP Maps Application `travel-planner` 등록(Dynamic Map·Geocoding·Directions 5), Web 서비스 URL 등록됨. Client ID `0eks9vfkz3`(공개용).
+- ❌ Cloudflare에 넣은 `NCP_KEY_ID`·`NCP_KEY`가 아직 적용 안 됨(`/api/health`의 mapKeyId가 비어 있음). Production에 넣었는지, 넣은 뒤 다시 배포했는지 확인 필요.
+- ⚠️ Client Secret이 대화 캡처에 노출됐음 → NCP에서 재발급 권장.
+- 이 세션용 클라우드 환경 `travel-planner`: pages.dev 사이트·네이버 주소 접속 허용.
+
 ## 백업 지점
 - `backup/2026-12-22` 브랜치 = 커밋 `bc03ca5` (Cloudflare Pages + 네이버 지도 연동까지). 되돌리려면 이 브랜치에서 다시 시작하면 돼요.
 
