@@ -111,7 +111,8 @@
 ## Cloudflare 사이트 (2026-12-23 확인)
 - 주소: https://travel-planner-ccm.pages.dev (GitHub `main` 연결, 자동 배포). 사이트·`/api/health`·네이버 저장 리스트 가져오기 ✅
 - NCP Maps Application `travel-planner` 등록(Dynamic Map·Geocoding·Directions 5), Web 서비스 URL 등록됨. Client ID `0eks9vfkz3`(공개용).
-- ❌ Cloudflare에 넣은 `NCP_KEY_ID`·`NCP_KEY`가 아직 적용 안 됨(`/api/health`의 mapKeyId가 비어 있음). Production에 넣었는지, 넣은 뒤 다시 배포했는지 확인 필요.
+- ✅ 2026-12-23 NCP 키 적용 확인: 네이버 지도 표시(사용자 화면 확인), Geocoding(주소 검색), Directions 5(부산역→해운대 17.7km, 자동차 48분) 모두 동작.
+- 다음 후보: 네이버 개발자센터 '검색' API 키(가게 이름 검색), ODsay(대중교통), 교수님 피드백 반영.
 - ⚠️ Client Secret이 대화 캡처에 노출됐음 → NCP에서 재발급 권장.
 - 이 세션용 클라우드 환경 `travel-planner`: pages.dev 사이트·네이버 주소 접속 허용.
 
