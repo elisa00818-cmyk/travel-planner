@@ -129,3 +129,6 @@ NAVER_CLIENT_ID=… NAVER_CLIENT_SECRET=… NCP_KEY_ID=… NCP_KEY=… ODSAY_KEY
 
 ## Cloudflare 무료 사이트 + 네이버 지도
 `docs/cloudflare.md`에 순서가 있어요. 요약: NCP console에서 Maps Application(Dynamic Map·Geocoding·Directions 5) 키 발급 → Cloudflare Pages에 저장소 연결(빌드 `node tools/build-cf.js`, 출력 `dist`) → `NCP_KEY_ID`·`NCP_KEY` 입력 → NCP에 사이트 주소 등록.
+
+## 서울 예시 링크
+`https://travel-planner-ccm.pages.dev/?ex=seoul` — 서울 2박 3일 예시가 열려요(보던 여행은 ‘내 여행’에 그대로 남아요).

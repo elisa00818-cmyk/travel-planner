@@ -116,6 +116,10 @@
 - ⚠️ Client Secret이 대화 캡처에 노출됐음 → NCP에서 재발급 권장.
 - 이 세션용 클라우드 환경 `travel-planner`: pages.dev 사이트·네이버 주소 접속 허용.
 
+## 서울 예시 (2026-12-29)
+- `?ex=seoul`로 열면 서울 2박 3일 예시(포스터 QR용)를 손대지 않은 예시로 엶. 데이터는 `index.html`의 `SEOUL_EX`(사용자 계획 파일에서 점심 11:30–13:30, 도취·하우스 오브 블루·뮤추얼사운드클럽 영업 시작 시각을 네이버 정보대로 채움).
+- 포스터: `docs/작품11_포스터_서울.pptx`(QR = https://travel-planner-ccm.pages.dev/?ex=seoul).
+
 ## 백업 지점
 - `backup/2026-12-22` 브랜치 = 커밋 `bc03ca5` (Cloudflare Pages + 네이버 지도 연동까지). 되돌리려면 이 브랜치에서 다시 시작하면 돼요.
 
